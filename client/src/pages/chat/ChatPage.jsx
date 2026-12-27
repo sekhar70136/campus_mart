@@ -78,19 +78,15 @@ const ChatPage = () => {
     }
   }, [currentUser]);
 
-  const handleSelectChat = React.useCallback(async (product, otherUser) => {
+  const loadThread = React.useCallback(async (product, otherUser, signal) => {
     setActiveChat({ product, otherUser });
     setMessagesLoading(true);
     setInputText('');
-    if (queryProductId !== product._id || queryUserId !== otherUser._id) {
-      setSearchParams({ productId: product._id, userId: otherUser._id });
-      return;
-    }
-
+    setMessages([]);
     try {
       const response = await chatService.getChatHistory(otherUser._id, product._id);
-      if (response.success) {
-        setMessages(response.messages);
+      if (!signal.aborted && response.success) {
+        setMessages(current => [...response.messages, ...current.filter(msg => !response.messages.some(saved => saved._id === msg._id))]);
 
         // Instantly clear unread state in local sidebar list
         setConversations((prev) =>
@@ -104,14 +100,18 @@ const ChatPage = () => {
     } catch {
       addToast('Failed to load message history.', 'error');
     } finally {
-      setMessagesLoading(false);
+      if (!signal.aborted) setMessagesLoading(false);
     }
-  }, [addToast, queryProductId, queryUserId, setSearchParams]);
+  }, [addToast]);
 
   // Mount/Refresh: fetch history and establish redirects
   useEffect(() => {
+    const request = new AbortController();
+    const { signal } = request;
+    if (!queryProductId || !queryUserId) setActiveChat(null);
     const initPage = async () => {
       const list = await fetchConversationsList();
+      if (signal.aborted) return;
 
       // If redirected with search query params, auto-open this conversation
       if (queryProductId && queryUserId && list) {
@@ -120,14 +120,14 @@ const ChatPage = () => {
         );
 
         if (found) {
-          handleSelectChat(found.product, found.otherUser);
+          loadThread(found.product, found.otherUser, signal);
         } else {
           // If no logs exist, fetch product and user details to create a temporary thread
           try {
             const prodRes = await productService.getProductById(queryProductId);
             const userRes = await userService.getProfile(queryUserId);
-            if (prodRes.success && userRes.success) {
-              handleSelectChat(prodRes.product, userRes.profile.user);
+            if (!signal.aborted && prodRes.success && userRes.success) {
+              loadThread(prodRes.product, userRes.profile.user, signal);
               // Push temporary row to conversation list sidebar
               setConversations((prev) => [
                 {
@@ -151,7 +151,8 @@ const ChatPage = () => {
     if (currentUser) {
       initPage();
     }
-  }, [currentUser, queryProductId, queryUserId, fetchConversationsList, handleSelectChat, addToast]);
+    return () => request.abort();
+  }, [currentUser, queryProductId, queryUserId, fetchConversationsList, loadThread, addToast]);
 
   useEffect(() => {
     if (!socket) return;
@@ -290,7 +291,7 @@ const ChatPage = () => {
               return (
                 <button
                   key={`${chat.product._id}_${chat.otherUser._id}`}
-                  onClick={() => handleSelectChat(chat.product, chat.otherUser)}
+                  onClick={() => setSearchParams({ productId: chat.product._id, userId: chat.otherUser._id })}
                   className={`w-full p-4 flex items-start space-x-3 text-left transition duration-150 ${
                     isActive ? 'bg-slate-50 border-l-4 border-brand-500 pl-3' : 'hover:bg-slate-50/50'
                   }`}
@@ -432,14 +433,16 @@ const ChatPage = () => {
                 value={inputText}
                 onChange={(e) => setInputText(e.target.value)}
                 placeholder="Type your message here..."
-                disabled={activeChat.product.status === 'Sold'}
+                maxLength={2000}
+                disabled={messagesLoading || activeChat.product.status === 'Sold'}
                 className="flex-grow px-4 py-2.5 text-sm bg-slate-50 border border-slate-200 rounded-lg focus:outline-none focus:bg-white focus:ring-1 focus:ring-brand-500 focus:border-brand-500 transition disabled:opacity-50"
               />
               <Button
                 type="submit"
                 variant="primary"
                 className="rounded-lg p-2.5"
-                disabled={!inputText.trim() || activeChat.product.status === 'Sold'}
+                aria-label="Send message"
+                disabled={messagesLoading || !inputText.trim() || activeChat.product.status === 'Sold'}
               >
                 <Send className="w-4.5 h-4.5" />
               </Button>

@@ -10,3 +10,4 @@ server/test-*
 server/test_register.json
 server/payload*.json
 server/products.json
+temp_http_test.js
