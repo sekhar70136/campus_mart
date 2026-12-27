@@ -5,7 +5,6 @@ import { useAuth } from '../../hooks/useAuth.js';
 import { useToast } from '../../hooks/useToast.js';
 import Input from '../../components/Input.jsx';
 import Button from '../../components/Button.jsx';
-import { UserPlus } from 'lucide-react';
 
 const RegisterPage = () => {
   const { register: registerUser } = useAuth();
@@ -28,35 +27,26 @@ const RegisterPage = () => {
       navigate('/products');
     } catch (err) {
       setApiError(err.message || 'Registration failed. Please verify entered values.');
-      addToast('Registration failed. Please check the form errors.', 'error');
     }
   };
 
   return (
-    <div className="space-y-6 max-w-lg mx-auto">
-      <div>
-        <h2 className="text-center text-2xl font-extrabold text-slate-800 flex items-center justify-center space-x-2">
-          <UserPlus className="w-6 h-6 text-brand-500" />
-          <span>Create Student Account</span>
-        </h2>
-        <p className="mt-1 text-center text-xs text-slate-500">
-          Register with your details to trade within the student community
-        </p>
-      </div>
+    <div className="space-y-5">
+      <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Create your account</h1>
 
       {apiError && (
-        <div className="p-3 bg-red-50 border border-red-200 text-xs font-semibold text-red-600 rounded-md">
+        <div role="alert" className="p-3 bg-red-50 border border-red-200 text-xs font-semibold text-red-600 rounded-md">
           {apiError}
         </div>
       )}
 
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {/* Full Name */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          {/* Full name */}
           <Input
-            label="Full Name"
+            label="Full name"
             required
-            placeholder="John Doe"
+            placeholder="Your name"
             error={errors.fullName}
             {...register('fullName', {
               required: 'Full name is required',
@@ -64,12 +54,12 @@ const RegisterPage = () => {
             })}
           />
 
-          {/* Email Address */}
+          {/* Email address */}
           <Input
-            label="Email Address"
-            type="email"
+            label="Email address"
+            type="email" autoComplete="email"
             required
-            placeholder="john.doe@college.edu"
+            placeholder="student@college.edu"
             error={errors.email}
             {...register('email', {
               required: 'Email address is required',
@@ -83,9 +73,9 @@ const RegisterPage = () => {
           {/* Password */}
           <Input
             label="Password"
-            type="password"
+            type="password" autoComplete="new-password"
             required
-            placeholder="••••••••"
+            placeholder="At least 8 characters"
             error={errors.password}
             {...register('password', {
               required: 'Password is required',
@@ -93,12 +83,12 @@ const RegisterPage = () => {
             })}
           />
 
-          {/* Mobile Number */}
+          {/* Mobile number */}
           <Input
-            label="Mobile Number"
+            label="Mobile number"
             type="tel"
             required
-            placeholder="9876543210"
+            placeholder="10-digit number"
             error={errors.mobileNumber}
             {...register('mobileNumber', {
               required: 'Mobile number is required',
@@ -109,9 +99,9 @@ const RegisterPage = () => {
             })}
           />
 
-          {/* Roll Number */}
+          {/* Roll number */}
           <Input
-            label="Roll Number"
+            label="Roll number"
             required
             placeholder="CS23B101"
             error={errors.rollNumber}
@@ -122,11 +112,11 @@ const RegisterPage = () => {
 
           {/* College Name */}
           <div className="flex flex-col space-y-1.5 w-full">
-            <label className="text-sm font-semibold text-slate-700">
+            <label htmlFor="college" className="text-sm font-semibold text-slate-700">
               College <span className="text-red-500">*</span>
             </label>
-            <select
-              className={`px-3 py-2 text-sm bg-white border rounded focus:outline-none focus:ring-1 focus:ring-brand-500 focus:border-brand-500 transition duration-150 ${
+            <select id="college" required
+              className={`w-full px-3 py-3 text-sm bg-white border rounded-xl focus:outline-none focus:ring-1 focus:ring-brand-500 focus:border-brand-500 transition duration-150 ${
                 errors.college ? 'border-red-500' : 'border-slate-300'
               }`}
               {...register('college', { required: 'Please select your college' })}
@@ -152,9 +142,9 @@ const RegisterPage = () => {
             )}
           </div>
 
-          {/* Branch / Department */}
+          {/* Department */}
           <Input
-            label="Branch / Department"
+            label="Department"
             required
             placeholder="Computer Science"
             error={errors.branch}
@@ -163,13 +153,13 @@ const RegisterPage = () => {
             })}
           />
 
-          {/* Academic Year */}
+          {/* Year of study */}
           <div className="flex flex-col space-y-1.5 w-full">
-            <label className="text-sm font-semibold text-slate-700">
-              Academic Year <span className="text-red-500">*</span>
+            <label htmlFor="year" className="text-sm font-semibold text-slate-700">
+              Year of study <span className="text-red-500">*</span>
             </label>
-            <select
-              className={`px-3 py-2 text-sm bg-white border rounded focus:outline-none focus:ring-1 focus:ring-brand-500 focus:border-brand-500 transition duration-150 ${
+            <select id="year" required
+              className={`w-full px-3 py-3 text-sm bg-white border rounded-xl focus:outline-none focus:ring-1 focus:ring-brand-500 focus:border-brand-500 transition duration-150 ${
                 errors.year ? 'border-red-500' : 'border-slate-300'
               }`}
               {...register('year', { required: 'Please select academic year' })}
@@ -196,17 +186,17 @@ const RegisterPage = () => {
           className="w-full py-2.5 mt-4"
           loading={isSubmitting}
         >
-          Create Account
+          Create account
         </Button>
       </form>
 
-      <div className="text-center text-xs pt-4 border-t border-slate-100 text-slate-500">
+      <div className="text-center text-sm text-slate-500">
         Already have an account?{' '}
         <Link
           to="/login"
           className="font-semibold text-brand-500 hover:text-brand-600 transition"
         >
-          Login here
+          Sign in
         </Link>
       </div>
     </div>

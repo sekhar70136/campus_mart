@@ -26,23 +26,15 @@ const LoginPage = () => {
       navigate('/products');
     } catch (err) {
       setApiError(err.message || 'Login failed. Please verify credentials.');
-      addToast('Login failed. Check your email and password.', 'error');
     }
   };
 
   return (
     <div className="space-y-6">
-      <div>
-        <h2 className="text-center text-2xl font-extrabold text-slate-800 flex items-center justify-center space-x-2">
-          <span>Welcome back</span>
-        </h2>
-        <p className="mt-1 text-center text-xs text-slate-500">
-          Sign in to browse listings and message students.
-        </p>
-      </div>
+      <h1 className="text-2xl font-semibold tracking-tight text-slate-900">Welcome back</h1>
 
       {apiError && (
-        <div className="p-3 bg-red-50 border border-red-200 text-xs font-semibold text-red-600 rounded-md">
+        <div role="alert" className="p-3 bg-red-50 border border-red-200 text-xs font-semibold text-red-600 rounded-md">
           {apiError}
         </div>
       )}
@@ -50,8 +42,8 @@ const LoginPage = () => {
       <form onSubmit={handleSubmit(onSubmit)} className="space-y-4">
         {/* Email Field */}
         <Input
-          label="Email Address"
-          type="email"
+          label="Email address"
+          type="email" autoComplete="email"
           required
           placeholder="student@college.edu"
           error={errors.email}
@@ -67,7 +59,7 @@ const LoginPage = () => {
         {/* Password Field */}
         <Input
           label="Password"
-          type="password"
+          type="password" autoComplete="current-password"
           required
           placeholder="••••••••"
           error={errors.password}
@@ -87,7 +79,7 @@ const LoginPage = () => {
         </Button>
       </form>
 
-      <div className="flex items-center justify-between text-xs pt-2 border-t border-slate-100">
+      <div className="flex flex-wrap gap-3 items-center justify-between text-sm">
         <Link
           to="/forgot-password"
           className="font-semibold text-brand-500 hover:text-brand-600 transition"

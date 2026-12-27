@@ -8,7 +8,6 @@
   }
 }
 
-/* Custom scrollbars to look professional */
 ::-webkit-scrollbar {
   width: 8px;
   height: 8px;
@@ -27,6 +26,3 @@
               radial-gradient(circle at 0 -20%, #21625a 0 23%, transparent 23.2%), #104f48;
 }
 :focus-visible { outline: 3px solid #0d9488; outline-offset: 3px; }
-@media (min-width: 1024px) {
-  main > section:has(> img[src="/campus.svg"]) { min-height: 760px; }
-}
