@@ -88,6 +88,7 @@ const productSchema = new mongoose.Schema(
       required: [true, 'Location inside campus is required'],
       trim: true,
     },
+    viewsCount: { type: Number, default: 0 },
     status: {
       type: String,
       required: [true, 'Product status is required'],

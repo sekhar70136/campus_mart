@@ -1,4 +1,3 @@
-import crypto from 'crypto';
 import mongoose from 'mongoose';
 
 const userSchema = new mongoose.Schema(
@@ -90,68 +89,13 @@ const userSchema = new mongoose.Schema(
 userSchema.set('toJSON', {
   transform: (doc, ret) => {
     delete ret.__v;
+    delete ret.password;
+    delete ret.resetPasswordToken;
+    delete ret.resetPasswordExpire;
     return ret;
   },
 });
 
 const User = mongoose.models.User || mongoose.model('User', userSchema);
-
-const memoryUsers = new Map();
-
-const isMongoAvailable = () => mongoose.connection.readyState === 1;
-
-const createMemoryUserDoc = (data) => {
-  const userId = data._id || new mongoose.Types.ObjectId();
-  const userDoc = {
-    _id: userId,
-    ...data,
-    email: data.email?.toLowerCase?.() || data.email,
-    createdAt: data.createdAt || new Date(),
-    updatedAt: data.updatedAt || new Date(),
-    save: async function save() {
-      this.updatedAt = new Date();
-      memoryUsers.set(this._id, { ...this });
-      return this;
-    },
-    toJSON: function toJSON() {
-      const clone = { ...this };
-      delete clone.save;
-      delete clone.toJSON;
-      return clone;
-    },
-  };
-
-  Object.defineProperty(userDoc, 'id', {
-    enumerable: true,
-    configurable: true,
-    get: function getId() {
-      return this._id?.toString?.() || this._id;
-    },
-  });
-
-  memoryUsers.set(userId.toString(), userDoc);
-  return userDoc;
-};
-
-const wrapQueryResult = (result) => {
-  const promise = Promise.resolve(result);
-  promise.select = () => promise;
-  return promise;
-};
-
-const matchesCriteria = (doc, criteria = {}) => Object.entries(criteria).every(([key, value]) => {
-  if (value === undefined || value === null) return doc[key] === value;
-  if (typeof value === 'string') return (doc[key] || '').toString().toLowerCase() === value.toString().toLowerCase();
-  return (doc[key] || '').toString() === value.toString();
-});
-
-if (!isMongoAvailable()) {
-  User.create = async (data) => createMemoryUserDoc(data);
-  User.findOne = (criteria = {}) => {
-    const result = Array.from(memoryUsers.values()).find((doc) => matchesCriteria(doc, criteria)) || null;
-    return wrapQueryResult(result);
-  };
-  User.findById = (id) => wrapQueryResult(memoryUsers.get(id) || null);
-}
 
 export default User;

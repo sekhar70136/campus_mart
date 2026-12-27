@@ -1,3 +1,4 @@
+import mongoose from 'mongoose';
 import express from 'express';
 import cors from 'cors';
 import cookieParser from 'cookie-parser';
@@ -69,11 +70,19 @@ app.use('/uploads', express.static(path.join(__dirname, 'uploads')));
 
 // Base Health Check Route
 app.get('/api/health', (req, res) => {
-  res.status(200).json({
-    success: true,
-    status: 'UP',
+  const ready = mongoose.connection.readyState === 1;
+  res.status(ready ? 200 : 503).json({
+    success: ready,
+    status: ready ? 'UP' : 'DOWN',
     timestamp: new Date()
   });
+});
+
+app.use('/api', (req, res, next) => {
+  if (mongoose.connection.readyState !== 1) {
+    return res.status(503).json({ success: false, message: 'Database temporarily unavailable' });
+  }
+  next();
 });
 
 // REST Endpoint Routing Setup
@@ -84,6 +93,15 @@ app.use('/api/wishlist', wishlistRoutes);
 app.use('/api/chat', chatRoutes);
 app.use('/api/reviews', reviewRoutes);
 app.use('/api/notifications', notificationRoutes);
+
+// Serve the Vite build and allow direct navigation to React routes.
+if (process.env.NODE_ENV === 'production') {
+  const dist = path.join(__dirname, '../client/dist');
+  app.use(express.static(dist));
+  app.get(/^(?!\/(api|uploads|socket\.io)(\/|$)).*/, (req, res) => {
+    res.sendFile(path.join(dist, 'index.html'));
+  });
+}
 
 // Catch-all Route for Undefined Enpoints (404)
 app.use((req, res, next) => {

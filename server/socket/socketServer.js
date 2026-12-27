@@ -1,7 +1,7 @@
 import { Server } from 'socket.io';
 import Chat from '../models/Chat.js';
-import Product from '../models/Product.js';
-import Notification from '../models/Notification.js';
+import cookieParser from 'cookie-parser';
+import JwtService from '../services/jwtService.js';
 import User from '../models/User.js';
 
 let io = null;
@@ -43,154 +43,34 @@ export const initSocket = (httpServer) => {
     },
   });
 
-  console.log('[Socket] Socket.IO Server initialized with real-time events.');
+  io.engine.use(cookieParser());
+  io.use(async (socket, next) => {
+    try {
+      const { id } = JwtService.verifyToken(socket.request.cookies.token);
+      if (!await User.exists({ _id: id })) throw new Error();
+      socket.data.userId = id;
+      next();
+    } catch {
+      next(new Error('Sign in to use chat'));
+    }
+  });
 
-  io.on('connection', (socket) => {
-    console.log(`[Socket] Client connected: ${socket.id}`);
-
-    /**
-     * Join Room event: allows clients to join conversation-scoped or user-scoped rooms.
-     */
-    socket.on('joinRoom', (roomName) => {
-      socket.join(roomName);
-      console.log(`[Socket] Client ${socket.id} joined room: ${roomName}`);
-    });
-
-    /**
-     * Leave Room event.
-     */
-    socket.on('leaveRoom', (roomName) => {
-      socket.leave(roomName);
-      console.log(`[Socket] Client ${socket.id} left room: ${roomName}`);
-    });
-
-    /**
-     * Send Message event: saves message in database and broadcasts in real-time.
-     */
-    socket.on('sendMessage', async ({ senderId, receiverId, productId, message }) => {
+  // Only the server chooses rooms. Writes go through the validated REST API.
+  io.on('connection', socket => {
+    const receiverId = socket.data.userId;
+    socket.join('user_' + receiverId);
+    socket.on('markMessageRead', async payload => {
+      const { productId, senderId } = payload || {};
+      if (![productId, senderId].every(id => typeof id === 'string' && /^[a-f0-9]{24}$/.test(id))) return;
       try {
-        if (!senderId || !receiverId || !productId || !message) {
-          return console.error('[Socket Error] sendMessage parameters invalid');
-        }
-
-        if (senderId === receiverId) {
-          return console.error('[Socket Error] Cannot send message to self');
-        }
-
-        const sender = await User.findById(senderId);
-        if (!sender) {
-          return console.error('[Socket Error] sendMessage: sender not found');
-        }
-
-        const receiver = await User.findById(receiverId);
-        if (!receiver) {
-          return console.error('[Socket Error] sendMessage: receiver not found');
-        }
-
-        const product = await Product.findById(productId);
-        if (!product) {
-          return console.error('[Socket Error] sendMessage: product not found');
-        }
-
-        // 1. Save text message log in database
-        const chatMessage = await Chat.create({
-          sender: senderId,
-          receiver: receiverId,
-          product: productId,
-          message,
-          isRead: false,
-        });
-
-        const conversationRoom = `chat_${productId}_${[senderId, receiverId].sort().join('_')}`;
-
-        // 2. Broadcast message to conversation room
-        io.to(conversationRoom).emit('receiveMessage', chatMessage);
-
-        // 3. Emit message to receiver's private room (for inbox alert updates)
-        io.to(`user_${receiverId}`).emit('receiveMessage', chatMessage);
-
-        // 4. Create in-app Notification record in DB
-        const productData = await Product.findById(productId);
-        const truncatedTitle = productData.title.length > 100 ? productData.title.slice(0, 97) + '...' : productData.title;
-        const notification = await Notification.create({
-          user: receiverId,
-          type: 'message',
-          title: 'New Message',
-          message: `New message regarding: ${truncatedTitle}`,
-          isRead: false,
-        });
-
-        // 5. Broadcast notification badge event to receiver's private channel
-        io.to(`user_${receiverId}`).emit('notification', {
-          type: 'message',
-          message: 'You have a new message',
-          notification,
-        });
-
-        console.log(`[Socket] Message saved & broadcasted: ${chatMessage._id}`);
-      } catch (error) {
-        console.error(`[Socket Error] sendMessage handler error: ${error.message}`);
-      }
-    });
-
-    /**
-     * Mark As Read event: sets messages between participants for a product as read.
-     */
-    socket.on('markMessageRead', async ({ productId, senderId, receiverId }) => {
-      try {
-        if (!productId || !senderId || !receiverId) {
-          return console.error('[Socket Error] markAsRead parameters invalid');
-        }
-
-        if (senderId === receiverId) {
-          return console.error('[Socket Error] Cannot mark own messages as read');
-        }
-
-        const reader = await User.findById(receiverId);
-        if (!reader) {
-          return console.error('[Socket Error] markMessageRead: reader not found');
-        }
-
-        const sender = await User.findById(senderId);
-        if (!sender) {
-          return console.error('[Socket Error] markMessageRead: sender not found');
-        }
-
-        const product = await Product.findById(productId);
-        if (!product) {
-          return console.error('[Socket Error] markMessageRead: product not found');
-        }
-
         await Chat.updateMany(
-          {
-            product: productId,
-            sender: senderId,
-            receiver: receiverId,
-            isRead: false,
-          },
+          { product: productId, sender: senderId, receiver: receiverId, isRead: false },
           { $set: { isRead: true } }
         );
-
-        const conversationRoom = `chat_${productId}_${[senderId, receiverId].sort().join('_')}`;
-
-        // Broadcast to conversation room that messages were read
-        io.to(conversationRoom).emit('messagesMarkedAsRead', {
-          productId,
-          senderId,
-          readerId: receiverId,
-        });
-
-        console.log(`[Socket] Messages marked read: from ${senderId} to ${receiverId} for product ${productId}`);
+        io.to('user_' + senderId).emit('messagesMarkedAsRead', { productId, senderId, readerId: receiverId });
       } catch (error) {
-        console.error(`[Socket Error] markAsRead handler error: ${error.message}`);
+        console.error('Read receipt failed', error.name);
       }
-    });
-
-    /**
-     * Disconnect event.
-     */
-    socket.on('disconnect', () => {
-      console.log(`[Socket] Client disconnected: ${socket.id}`);
     });
   });
 

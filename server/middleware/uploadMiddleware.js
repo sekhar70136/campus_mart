@@ -19,7 +19,7 @@ const storage = multer.diskStorage({
 
 // File filter validator for image formats
 const fileFilter = (req, file, cb) => {
-  const allowedExtensions = /jpeg|jpg|png/;
+  const allowedExtensions = /^\.(jpe?g|png)$/;
   const allowedMimetypes = /image\/jpeg|image\/png|image\/jpg/;
 
   const extName = allowedExtensions.test(path.extname(file.originalname).toLowerCase());

@@ -41,8 +41,7 @@ class ChatController {
 
     // Optionally notify the other user that their messages have been read
     const io = getIO();
-    const conversationRoom = `chat_${productId}_${[currentUserId, userId].sort().join('_')}`;
-    io.to(conversationRoom).emit('messagesMarkedAsRead', {
+    io.to('user_' + userId).emit('messagesMarkedAsRead', {
       productId,
       readerId: currentUserId,
       senderId: userId,
@@ -99,16 +98,8 @@ class ChatController {
 
     const io = getIO();
     
-    // Define conversation-scoped socket room identifier
-    const conversationRoom = `chat_${productId}_${[senderId, receiverId].sort().join('_')}`;
+    io.to('user_' + senderId).to('user_' + receiverId).emit('receiveMessage', chatMessage);
 
-    // Broadcast message to the active conversation room
-    io.to(conversationRoom).emit('receiveMessage', chatMessage);
-
-    // Also broadcast to receiver's private inbox channel for badge increments
-    io.to(`user_${receiverId}`).emit('receiveMessage', chatMessage);
-
-    // Log in-app notification in database
     const truncatedTitle = product.title.length > 100 ? product.title.slice(0, 97) + '...' : product.title;
     await Notification.create({
       user: receiverId,

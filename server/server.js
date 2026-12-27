@@ -1,38 +1,32 @@
-import dotenv from 'dotenv';
-import http from 'http';
-
-// Load environmental parameters (must be loaded first)
-dotenv.config();
-
-// Import DB connection
+import 'dotenv/config';
+import http from 'node:http';
+import mongoose from 'mongoose';
 import connectDB from './config/db.js';
-
-// Import Express app configuration
 import app from './app.js';
-
-// Import Socket.IO initialisation setup
 import { initSocket } from './socket/socketServer.js';
 
-const PORT = process.env.PORT || 5000;
+const port = Number(process.env.PORT || 5000);
+if (!process.env.JWT_SECRET || (process.env.NODE_ENV === 'production' && process.env.JWT_SECRET.length < 32)) {
+  throw new Error('Set JWT_SECRET to a long random value (32+ characters in production)');
+}
+if (process.env.NODE_ENV === 'production' && !process.env.CLIENT_URL && !process.env.CLIENT_URLS) {
+  throw new Error('Set CLIENT_URL to the public HTTPS origin');
+}
 
-// Initialize Database connection
-connectDB();
+try {
+  await connectDB();
+} catch (error) {
+  console.error('Database startup failed. Check MONGO_URI, permissions and network.', error.name);
+  process.exit(1);
+}
 
-// Create HTTP server wrapper around Express App
 const server = http.createServer(app);
+const io = initSocket(server);
+server.listen(port, () => console.log('Campus Mart listening on port', port));
 
-// Bind Socket.IO framework to HTTP Server
-initSocket(server);
-
-// Start listening for inbound connections
-const runningServer = server.listen(PORT, '0.0.0.0', () => {
-  console.log(`[Server] Campus Mart backend running on port ${PORT}`);
-  console.log(`[Server] Mode: ${process.env.NODE_ENV || 'development'}`);
-});
-
-// Handle unhandled Promise rejections globally
-process.on('unhandledRejection', (err) => {
-  console.error(`[Server Error] Unhandled Rejection: ${err.message}`);
-  // Close server and exit process gracefully
-  runningServer.close(() => process.exit(1));
-});
+async function shutdown() {
+  await io.close();
+  await mongoose.disconnect();
+}
+process.once('SIGINT', shutdown);
+process.once('SIGTERM', shutdown);

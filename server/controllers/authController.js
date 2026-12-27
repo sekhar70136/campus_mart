@@ -1,3 +1,4 @@
+import nodemailer from 'nodemailer';
 import crypto from 'crypto';
 import User from '../models/User.js';
 import HashService from '../services/hashService.js';
@@ -73,7 +74,6 @@ class AuthController {
     res.status(201).json({
       success: true,
       message: 'Student registered successfully',
-      token,
       user: userResponse,
     });
   });
@@ -113,7 +113,6 @@ class AuthController {
     res.status(200).json({
       success: true,
       message: 'Login successful',
-      token,
       user: userResponse,
     });
   });
@@ -146,13 +145,12 @@ class AuthController {
   static forgotPassword = asyncHandler(async (req, res) => {
     const { email } = req.body;
 
-    const user = await User.findOne({ email });
-    if (!user) {
-      return res.status(404).json({
-        success: false,
-        message: 'No student account found with this email address',
-      });
+    if (!process.env.SMTP_URL || !process.env.MAIL_FROM) {
+      return res.status(503).json({ success: false, message: 'Email recovery is not configured. Contact campus support.' });
     }
+    const result = { success: true, message: 'If this email is registered, check your inbox for a reset link.' };
+    const user = await User.findOne({ email });
+    if (!user) return res.json(result);
 
     // Generate plain-text reset token
     const resetToken = crypto.randomBytes(20).toString('hex');
@@ -166,17 +164,15 @@ class AuthController {
 
     await user.save();
 
-    const responsePayload = {
-      success: true,
-      message: 'Password reset link generated successfully',
-    };
-
-    // Return plain-text token only in non-production for developers to test
-    if (process.env.NODE_ENV !== 'production') {
-      responsePayload.resetToken = resetToken;
-    }
-
-    res.status(200).json(responsePayload);
+    const origin = (process.env.CLIENT_URLS || process.env.CLIENT_URL || 'http://localhost:5173').split(',')[0].trim();
+    const link = new URL('/reset-password/' + resetToken, origin);
+    await nodemailer.createTransport(process.env.SMTP_URL).sendMail({
+      from: process.env.MAIL_FROM,
+      to: user.email,
+      subject: 'Reset your Campus Mart password',
+      text: 'This link expires in 30 minutes: ' + link.href,
+    });
+    res.json(result);
   });
 
   /**
