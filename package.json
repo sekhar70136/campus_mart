@@ -1,0 +1,14 @@
+{
+  "name": "campus-mart",
+  "private": true,
+  "engines": { "node": ">=22.12" },
+  "scripts": {
+    "setup": "npm ci --prefix server && npm ci --prefix client",
+    "dev": "npm run dev --prefix client",
+    "api": "npm start --prefix server",
+    "build": "npm run build --prefix client",
+    "start": "npm start --prefix server",
+    "lint": "npm run lint --prefix client",
+    "test": "npm test --prefix server"
+  }
+}
