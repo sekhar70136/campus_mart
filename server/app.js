@@ -1,3 +1,4 @@
+import { clientUrls } from './config/origins.js';
 import mongoose from 'mongoose';
 import express from 'express';
 import cors from 'cors';
@@ -22,27 +23,6 @@ const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
 const app = express();
-
-// CORS Middleware Configuration
-// Allow one or more client origins via `CLIENT_URL` or `CLIENT_URLS` env vars.
-// Default to common dev ports (5173 and 5174) so hot-reloaded Vite servers work.
-const configuredClientUrls = (process.env.CLIENT_URLS || process.env.CLIENT_URL || 'http://localhost:5173,http://localhost:5174')
-  .split(',')
-  .map((u) => u.trim())
-  .filter(Boolean);
-
-const clientUrls = Array.from(
-  new Set(
-    configuredClientUrls.flatMap((url) => {
-      const normalizedUrl = url.replace(/\/$/, '');
-      return [
-        normalizedUrl,
-        normalizedUrl.replace('localhost', '127.0.0.1'),
-        normalizedUrl.replace('127.0.0.1', 'localhost'),
-      ];
-    })
-  )
-);
 
 app.use(
   cors({

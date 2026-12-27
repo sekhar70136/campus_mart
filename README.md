@@ -26,6 +26,14 @@ Run `npm run api` in one terminal and `npm run dev` in another. Open http://loca
 - `npm test` starts a test API on port 5189, uses a unique disposable database on local MongoDB port 27017 and removes that database afterward. It checks account persistence across restart and a sale between two students.
 - `GET /api/health` should return HTTP 200 and UP. Startup waits for MongoDB. A lost connection returns 503 once detected.
 
+## Deploy on Render
+
+[Deploy Campus Mart](https://render.com/deploy?repo=https://github.com/sekhar70136/campus_mart)
+
+Sign in, connect the repository and supply a fresh Atlas connection string as MONGO_URI in Render. The Blueprint selects a free Docker service in Singapore and generates JWT_SECRET. Render supplies RENDER_EXTERNAL_URL. Allow the service’s outbound IP ranges in Atlas and retry the deploy if it started before network access was ready. Check /api/health on the assigned URL.
+
+Free service storage is temporary. Use this setup for demonstrations. Before accepting real listings, configure persistent storage for uploads and set up email as described below.
+
 ## Deploy one service
 
 Build from the repository root with Docker BuildKit. The container runs as a non-root user and serves the client, API, uploads and WebSocket endpoint together. Alternatively, run the setup and build commands above, set NODE_ENV to production and run `npm start`.

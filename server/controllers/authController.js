@@ -1,3 +1,4 @@
+import { clientUrls } from '../config/origins.js';
 import nodemailer from 'nodemailer';
 import crypto from 'crypto';
 import User from '../models/User.js';
@@ -164,8 +165,7 @@ class AuthController {
 
     await user.save();
 
-    const origin = (process.env.CLIENT_URLS || process.env.CLIENT_URL || 'http://localhost:5173').split(',')[0].trim();
-    const link = new URL('/reset-password/' + resetToken, origin);
+    const link = new URL('/reset-password/' + resetToken, clientUrls[0]);
     await nodemailer.createTransport(process.env.SMTP_URL).sendMail({
       from: process.env.MAIL_FROM,
       to: user.email,

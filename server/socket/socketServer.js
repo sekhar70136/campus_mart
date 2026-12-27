@@ -1,3 +1,4 @@
+import { clientUrls } from '../config/origins.js';
 import { Server } from 'socket.io';
 import Chat from '../models/Chat.js';
 import cookieParser from 'cookie-parser';
@@ -13,24 +14,6 @@ let io = null;
  * @returns {object} Initialized Socket.IO Server instance.
  */
 export const initSocket = (httpServer) => {
-  const configuredClientUrls = (process.env.CLIENT_URLS || process.env.CLIENT_URL || 'http://localhost:5173,http://localhost:5174')
-    .split(',')
-    .map((u) => u.trim())
-    .filter(Boolean);
-
-  const clientUrls = Array.from(
-    new Set(
-      configuredClientUrls.flatMap((url) => {
-        const normalizedUrl = url.replace(/\/$/, '');
-        return [
-          normalizedUrl,
-          normalizedUrl.replace('localhost', '127.0.0.1'),
-          normalizedUrl.replace('127.0.0.1', 'localhost'),
-        ];
-      })
-    )
-  );
-
   io = new Server(httpServer, {
     cors: {
       origin: (origin, callback) => {
