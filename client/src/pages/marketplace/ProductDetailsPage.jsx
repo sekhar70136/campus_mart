@@ -205,7 +205,7 @@ const ProductDetailsPage = () => {
           {/* Description Section */}
           <div className="bg-white border border-slate-200 rounded-lg p-6 space-y-4 shadow-sm">
             <h3 className="text-lg font-bold text-slate-800 border-b border-slate-100 pb-2">
-              Product Description
+              About this item
             </h3>
             <p className="text-sm text-slate-600 leading-relaxed whitespace-pre-line">
               {product.description}
@@ -334,7 +334,7 @@ const ProductDetailsPage = () => {
           {/* Seller Metadata Box */}
           <div className="bg-white border border-slate-200 rounded-lg p-6 space-y-4 shadow-sm">
             <h3 className="text-sm font-extrabold text-slate-400 uppercase tracking-wider border-b border-slate-100 pb-2">
-              Seller Profile
+              Seller
             </h3>
             <div className="flex items-center space-x-3">
               <Avatar

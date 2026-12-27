@@ -15,12 +15,12 @@ const NotFoundPage = () => {
       <div className="space-y-2">
         <h2 className="text-2xl font-extrabold text-slate-800">Page Not Found</h2>
         <p className="text-sm text-slate-500">
-          The page you are looking for does not exist, has been removed, or is temporarily unavailable.
+          This link may be outdated or the listing may have been removed.
         </p>
       </div>
       <Link to="/products" className="pt-2">
         <Button variant="primary" size="md">
-          Go to Browse Products
+          Browse listings
         </Button>
       </Link>
     </div>

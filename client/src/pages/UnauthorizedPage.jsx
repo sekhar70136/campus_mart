@@ -15,12 +15,12 @@ const UnauthorizedPage = () => {
       <div className="space-y-2">
         <h2 className="text-2xl font-extrabold text-slate-800">Access Denied</h2>
         <p className="text-sm text-slate-500">
-          You do not have the required permissions to view this resource. Please make sure you are logged in under the correct credentials.
+          You can’t open this page with your current account.
         </p>
       </div>
       <Link to="/products" className="pt-2">
         <Button variant="primary" size="md">
-          Go to Browse Products
+          Browse listings
         </Button>
       </Link>
     </div>

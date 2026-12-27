@@ -305,7 +305,7 @@ const MainLayout = () => {
               }`}
             >
               <User className="w-4.5 h-4.5" />
-              <span>Profile Settings</span>
+              <span>My profile</span>
             </Link>
             <Link
               to="/wishlist"
@@ -316,7 +316,7 @@ const MainLayout = () => {
               }`}
             >
               <Heart className="w-4.5 h-4.5" />
-              <span>My Wishlist</span>
+              <span>Wishlist</span>
             </Link>
             <Link
               to="/chats"
@@ -341,21 +341,8 @@ const MainLayout = () => {
         </main>
       )}
 
-      {/* FOOTER */}
-      <footer className="bg-brand-600 border-t border-brand-700 py-10 mt-auto text-slate-400">
-        <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 flex flex-col sm:flex-row justify-between items-center gap-4 text-center sm:text-left">
-          <div>
-            <h4 className="font-extrabold text-white text-base tracking-wide">
-              CAMPUS<span className="text-accent-yellow">MART</span>
-            </h4>
-            <p className="text-xs mt-1">
-              On-Campus Second-hand Student Marketplace.
-            </p>
-          </div>
-          <p className="text-xs text-slate-400">
-            &copy; {new Date().getFullYear()} Campus Mart.
-          </p>
-        </div>
+      <footer className="mt-auto border-t border-slate-200 bg-white px-4 py-5 text-center text-sm text-slate-600">
+        Campus Mart &middot; Meet in a public place and check the item before paying.
       </footer>
     </div>
   );

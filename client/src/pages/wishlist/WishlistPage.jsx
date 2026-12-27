@@ -54,9 +54,9 @@ const WishlistPage = () => {
   return (
     <div className="space-y-6 text-left">
       <div>
-        <h2 className="text-xl font-extrabold text-slate-800">My Saved Wishlist</h2>
+        <h2 className="text-xl font-extrabold text-slate-800">Wishlist</h2>
         <p className="text-xs text-slate-500 mt-1">
-          Review bookmarks and check availability status
+          Items you saved for later.
         </p>
       </div>
 

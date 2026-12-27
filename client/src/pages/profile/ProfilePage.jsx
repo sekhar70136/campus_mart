@@ -106,7 +106,7 @@ const ProfilePage = () => {
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
             <div className="space-y-4">
               <h3 className="font-bold text-slate-800 text-sm border-b border-slate-100 pb-2 uppercase tracking-wider text-slate-400">
-                Academic Affiliation
+                College details
               </h3>
               <div className="space-y-3">
                 <div className="flex items-center space-x-3 text-slate-700">
@@ -137,7 +137,7 @@ const ProfilePage = () => {
 
             <div className="space-y-4">
               <h3 className="font-bold text-slate-800 text-sm border-b border-slate-100 pb-2 uppercase tracking-wider text-slate-400">
-                Contact Details
+                Contact details
               </h3>
               <div className="space-y-3">
                 <div className="flex items-center space-x-3 text-slate-700">

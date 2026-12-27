@@ -180,44 +180,35 @@ const BrowseProductsPage = () => {
 
   return (
     <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-8 space-y-6">
-      {/* Location Selector Bar (OLX-style) */}
-      <div className="bg-white border border-slate-200 rounded-lg p-3 flex items-center space-x-3 shadow-sm">
-        <MapPin className="w-5 h-5 text-brand-500 flex-shrink-0" />
-        <select
-          value={college}
-          onChange={handleCollegeChange}
-          className="flex-grow bg-transparent border-none text-sm font-bold text-slate-700 focus:outline-none cursor-pointer"
-        >
-          <option value="">My campus</option>
-          <option value="all">All campuses</option>
-          {COLLEGES.map((c) => (
-            <option key={c} value={c}>{c}</option>
-          ))}
-        </select>
+      <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
+        <h1 className="text-2xl font-bold tracking-tight text-brand-600">Campus marketplace</h1>
+        <div className="flex flex-col gap-3 sm:flex-row lg:w-2/3">
+          <label className="flex items-center gap-2 rounded-lg border border-slate-300 bg-white px-3 py-2">
+            <MapPin className="h-5 w-5 text-brand-500" />
+            <select aria-label="Campus" value={college} onChange={handleCollegeChange}
+              className="min-w-0 flex-1 bg-transparent text-sm sm:w-40">
+              <option value="">My campus</option>
+              <option value="all">All campuses</option>
+              {COLLEGES.map(c => <option key={c} value={c}>{c}</option>)}
+            </select>
+          </label>
+          <SearchBar initialValue={search} onSearch={query => { setSearch(query); setPage(1); }} />
+        </div>
       </div>
 
-      {/* Search Header Banner */}
-      <div className="flex flex-col items-center justify-center market-hero rounded-3xl p-6 sm:p-10 space-y-5">
-        <h1 className="text-2xl sm:text-4xl font-bold text-white text-center tracking-tight">
-          What do you need this semester?
-        </h1>
-        <SearchBar initialValue={search} onSearch={(query) => { setSearch(query); setPage(1); }} />
-      </div>
-
-      {/* Category Quick Links (OLX-style) */}
-      <div className="bg-white border border-slate-200 rounded-lg p-4 sm:p-6 shadow-sm">
-        <h2 className="text-sm font-extrabold text-slate-400 uppercase tracking-wider mb-4">Shop by Category</h2>
-        <div className="grid grid-cols-3 md:grid-cols-9 gap-2">
+      <section aria-label="Categories">
+        <div className="grid grid-cols-3 gap-2 lg:grid-cols-9">
           {CATEGORIES.map((cat) => {
             const Icon = cat.icon;
             return (
               <button
                 key={cat.name}
+                aria-pressed={category === cat.name}
                 onClick={() => handleCategoryClick(cat.name)}
                 className={`flex flex-col items-center justify-center space-y-2 px-1 py-3 rounded-xl border transition duration-150 ${
                   category === cat.name
                     ? 'border-brand-500 bg-brand-50 text-brand-600'
-                    : 'border-slate-200 hover:border-brand-300 hover:bg-slate-50 text-slate-600'
+                    : 'bg-white border-slate-200 hover:border-brand-500 hover:bg-brand-50 text-slate-600'
                 }`}
               >
                 <Icon className="w-6 h-6" />
@@ -226,7 +217,7 @@ const BrowseProductsPage = () => {
             );
           })}
         </div>
-      </div>
+      </section>
 
       {/* Main Browse Panel */}
       <div className="flex flex-col lg:flex-row gap-6 items-start">
@@ -271,17 +262,17 @@ const BrowseProductsPage = () => {
         <div className="flex-grow w-full space-y-6">
           <div className="flex items-center justify-between border-b border-slate-200 pb-3">
             <h2 className="text-lg font-extrabold text-slate-800 hidden lg:block">
-              Available Items ({totalProducts})
+              Listings ({totalProducts})
             </h2>
             <div className="flex items-center space-x-2 text-sm ml-auto">
               <span className="text-slate-500 font-semibold">Sort by:</span>
               <select
-                value={sort}
+                aria-label="Sort listings" value={sort}
                 onChange={(e) => { setSort(e.target.value); setPage(1); }}
                 className="bg-transparent border-none text-brand-600 font-bold focus:outline-none cursor-pointer"
               >
-                <option value="latest">Latest First</option>
-                <option value="oldest">Oldest First</option>
+                <option value="latest">Newest first</option>
+                <option value="oldest">Oldest first</option>
                 <option value="price-asc">Price: Low to High</option>
                 <option value="price-desc">Price: High to Low</option>
               </select>
@@ -293,8 +284,8 @@ const BrowseProductsPage = () => {
           ) : products.length === 0 ? (
             <EmptyState
               title="No items found"
-              description="No listing matches your filter parameters. Try expanding your search scope to other colleges."
-              actionText="Reset All Filters"
+              description="Try another search or choose All campuses to see more listings."
+              actionText="Clear filters"
               onActionClick={handleClearFilters}
             />
           ) : (

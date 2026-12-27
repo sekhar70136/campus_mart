@@ -8,7 +8,7 @@ import Button from './Button.jsx';
 const SearchBar = ({
   initialValue = '',
   onSearch,
-  placeholder = 'Find textbooks, lab coats, draft boards...',
+  placeholder = 'Search for books, bikes and more',
 }) => {
   const [query, setQuery] = useState(initialValue);
   React.useEffect(() => setQuery(initialValue), [initialValue]);
@@ -23,7 +23,7 @@ const SearchBar = ({
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex w-full max-w-2xl border border-slate-300 rounded-md overflow-hidden bg-white hover:border-slate-400 focus-within:border-brand-500 focus-within:ring-1 focus-within:ring-brand-500 transition duration-150"
+      className="flex min-w-0 flex-1 w-full max-w-2xl border border-slate-300 rounded-md overflow-hidden bg-white hover:border-slate-400 focus-within:border-brand-500 focus-within:ring-1 focus-within:ring-brand-500 transition duration-150"
     >
       <div className="relative min-w-0 flex-grow flex items-center pl-3">
         <Search className="w-5 h-5 text-slate-400 flex-shrink-0" />

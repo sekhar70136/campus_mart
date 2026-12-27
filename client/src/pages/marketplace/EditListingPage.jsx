@@ -173,7 +173,7 @@ const EditListingPage = () => {
         </button>
         <h2 className="text-xl font-extrabold text-slate-800 flex items-center space-x-2">
           <Edit className="w-5 h-5 text-brand-500" />
-          <span>Edit Product Listing</span>
+          <span>Edit listing</span>
         </h2>
       </div>
 
@@ -187,7 +187,7 @@ const EditListingPage = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Title */}
           <Input
-            label="Product Title"
+            label="Item name"
             required
             placeholder="Engineering Physics Textbook"
             error={errors.title}
@@ -201,7 +201,7 @@ const EditListingPage = () => {
 
           {/* Description */}
           <TextArea
-            label="Listing Description"
+            label="Description"
             required
             placeholder="Describe the usage condition..."
             error={errors.description}
@@ -249,7 +249,7 @@ const EditListingPage = () => {
 
           {/* Original Price */}
           <Input
-            label="Original Price (INR)"
+            label="Original price (₹)"
             type="number"
             required
             error={errors.originalPrice}
@@ -261,7 +261,7 @@ const EditListingPage = () => {
 
           {/* Selling Price */}
           <Input
-            label="Selling Price (INR)"
+            label="Asking price (₹)"
             type="number"
             required
             error={errors.sellingPrice}
@@ -276,7 +276,7 @@ const EditListingPage = () => {
 
           {/* Location */}
           <Input
-            label="Campus Meet Location"
+            label="Where can you meet?"
             required
             error={errors.location}
             className="md:col-span-2"
@@ -288,7 +288,7 @@ const EditListingPage = () => {
         {existingImages.length > 0 && selectedFiles.length === 0 && (
           <div className="space-y-2">
             <label className="text-sm font-semibold text-slate-700 block">
-              Active Listing Images
+              Current photos
             </label>
             <div className="flex flex-wrap gap-4">
               {existingImages.map((img, index) => (
@@ -302,7 +302,7 @@ const EditListingPage = () => {
               ))}
             </div>
             <p className="text-[10px] text-slate-400 italic">
-              Uploading new files below will overwrite active images list.
+              New photos will replace the current ones.
             </p>
           </div>
         )}
@@ -310,7 +310,7 @@ const EditListingPage = () => {
         {/* Image Upload section */}
         <div className="space-y-3">
           <label className="text-sm font-semibold text-slate-700 block">
-            Upload Replacement Images (Max 5)
+            Replace photos (up to 5)
           </label>
           <div className="flex flex-wrap gap-4">
             {imagePreviews.map((preview, index) => (

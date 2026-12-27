@@ -270,7 +270,7 @@ const ChatPage = () => {
         <div className="flex-grow overflow-y-auto divide-y divide-slate-100">
           {conversations.length === 0 ? (
             <p className="text-sm text-slate-400 text-center py-10 italic">
-              No conversations started yet.
+              No messages yet.
             </p>
           ) : (
             conversations.map((chat) => {
@@ -381,7 +381,7 @@ const ChatPage = () => {
                 <>
                   <div className="text-center my-2">
                     <span className="text-[10px] font-bold text-slate-400 bg-slate-200/50 px-2 py-1 rounded">
-                      Meet inside campus security zones for safety. Never pay online in advance.
+                      Meet on campus and check the item before you pay.
                     </span>
                   </div>
 
@@ -451,8 +451,8 @@ const ChatPage = () => {
         ) : (
           <div className="my-auto">
             <EmptyState
-              title="Select a conversation thread"
-              description="Open a conversation from the inbox thread lists to discuss meeting locations and direct negotiation."
+              title="Your messages"
+              description="Choose a chat or open a listing to message the seller."
             />
           </div>
         )}

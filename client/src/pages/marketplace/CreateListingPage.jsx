@@ -101,8 +101,8 @@ const CreateListingPage = () => {
     }
 
     if (selectedFiles.length === 0) {
-      setApiError('Please select at least one image listing description.');
-      addToast('Upload at least one image description', 'error');
+      setApiError('Add at least one photo of your item.');
+      addToast('Add a photo to continue.', 'error');
       return;
     }
 
@@ -143,7 +143,7 @@ const CreateListingPage = () => {
         </button>
         <h2 className="text-xl font-extrabold text-slate-800 flex items-center space-x-2">
           <PlusCircle className="w-5 h-5 text-brand-500" />
-          <span>Create Product Listing</span>
+          <span>Sell an item</span>
         </h2>
       </div>
 
@@ -163,7 +163,7 @@ const CreateListingPage = () => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           {/* Title */}
           <Input
-            label="Product Title"
+            label="Item name"
             required
             placeholder="Engineering Physics Textbook - Semester 1"
             error={errors.title}
@@ -177,7 +177,7 @@ const CreateListingPage = () => {
 
           {/* Description */}
           <TextArea
-            label="Listing Description"
+            label="Description"
             required
             placeholder="Describe the condition, usage, and any defects. E.g., 'Textbook is in good condition, no written marks, includes formula sheets.'"
             error={errors.description}
@@ -241,7 +241,7 @@ const CreateListingPage = () => {
 
           {/* Original Price */}
           <Input
-            label="Original Price (INR)"
+            label="Original price (₹)"
             type="number"
             required
             placeholder="1200"
@@ -254,7 +254,7 @@ const CreateListingPage = () => {
 
           {/* Selling Price */}
           <Input
-            label="Selling Price (INR)"
+            label="Asking price (₹)"
             type="number"
             required
             placeholder="600"
@@ -270,9 +270,9 @@ const CreateListingPage = () => {
 
           {/* Campus Location */}
           <Input
-            label="Campus Meet Location"
+            label="Where can you meet?"
             required
-            placeholder="Hostel Room 104, Library Cafe, ME Department Lobby"
+            placeholder="Near the library entrance"
             error={errors.location}
             className="md:col-span-2"
             {...register('location', {
@@ -330,7 +330,7 @@ const CreateListingPage = () => {
             className="flex items-center space-x-1.5 px-6"
             loading={isSubmitting}
           >
-            <span>Publish Listing</span>
+            <span>Post listing</span>
           </Button>
         </div>
       </form>
