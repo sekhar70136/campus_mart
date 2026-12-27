@@ -1,11 +1,10 @@
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext.jsx';
-import { useToast } from '../../context/ToastContext.jsx';
+import { useAuth } from '../../hooks/useAuth.js';
+import { useToast } from '../../hooks/useToast.js';
 import Input from '../../components/Input.jsx';
 import Button from '../../components/Button.jsx';
-import { LogIn } from 'lucide-react';
 
 const LoginPage = () => {
   const { login } = useAuth();
@@ -35,11 +34,10 @@ const LoginPage = () => {
     <div className="space-y-6">
       <div>
         <h2 className="text-center text-2xl font-extrabold text-slate-800 flex items-center justify-center space-x-2">
-          <LogIn className="w-6 h-6 text-brand-500" />
-          <span>Login to Account</span>
+          <span>Welcome back</span>
         </h2>
         <p className="mt-1 text-center text-xs text-slate-500">
-          Enter credentials to start trading on campus
+          Sign in to browse listings and message students.
         </p>
       </div>
 
@@ -85,7 +83,7 @@ const LoginPage = () => {
           className="w-full py-2.5 mt-2"
           loading={isSubmitting}
         >
-          Login
+          Sign in
         </Button>
       </form>
 

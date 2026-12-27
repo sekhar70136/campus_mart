@@ -11,13 +11,13 @@ export default {
           50: '#f4fbf9',
           100: '#e9f7f4',
           200: '#c8ebdf',
-          500: '#002f34', // OLX Slate Teal
-          600: '#002629',
+          500: '#104f48',
+          600: '#0b3e39',
           700: '#001c1e',
         },
         accent: {
-          yellow: '#ffe526', // OLX Vibrant Yellow
-          blue: '#3a77ff',
+          yellow: '#ffe526',
+          blue: '#13766a',
           gray: '#f2f4f5'
         }
       },

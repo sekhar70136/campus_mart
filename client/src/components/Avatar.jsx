@@ -10,7 +10,7 @@ const Avatar = ({
   size = 'md',
   className = '',
 }) => {
-  const serverUrl = import.meta.env.VITE_SERVER_URL || 'http://localhost:5000';
+  const serverUrl = import.meta.env.VITE_SERVER_URL || window.location.origin;
   const imgUrl = src ? (src.startsWith('http') ? src : `${serverUrl}${src}`) : null;
 
   const sizeClasses = {

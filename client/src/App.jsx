@@ -1,3 +1,4 @@
+import SellerPage from './pages/profile/SellerPage';
 import React from 'react';
 import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
 
@@ -27,48 +28,7 @@ import ChatPage from './pages/chat/ChatPage.jsx';
 import UnauthorizedPage from './pages/UnauthorizedPage.jsx';
 import NotFoundPage from './pages/NotFoundPage.jsx';
 
-// Placeholders for future phases integration compatibility
-const _BrowseProductsPlaceholder = () => (
-  <div className="flex flex-col items-center justify-center p-12 text-center bg-white border border-slate-200 rounded-lg max-w-lg mx-auto my-8">
-    <h3 className="text-lg font-bold text-slate-800">Browse Products Page</h3>
-    <p className="text-sm text-slate-500 mt-1">This workspace page is designated for next phase implementation.</p>
-  </div>
-);
-
-const _CreateListingPlaceholder = () => (
-  <div className="flex flex-col items-center justify-center p-12 text-center bg-white border border-slate-200 rounded-lg max-w-lg mx-auto my-8">
-    <h3 className="text-lg font-bold text-slate-800">Create Listing Page</h3>
-    <p className="text-sm text-slate-500 mt-1">This workspace page is designated for next phase implementation.</p>
-  </div>
-);
-
-const _ProductDetailsPlaceholder = () => (
-  <div className="flex flex-col items-center justify-center p-12 text-center bg-white border border-slate-200 rounded-lg max-w-lg mx-auto my-8">
-    <h3 className="text-lg font-bold text-slate-800">Product Details Page</h3>
-    <p className="text-sm text-slate-500 mt-1">This workspace page is designated for next phase implementation.</p>
-  </div>
-);
-
-const _EditListingPlaceholder = () => (
-  <div className="flex flex-col items-center justify-center p-12 text-center bg-white border border-slate-200 rounded-lg max-w-lg mx-auto my-8">
-    <h3 className="text-lg font-bold text-slate-800">Edit Listing Page</h3>
-    <p className="text-sm text-slate-500 mt-1">This workspace page is designated for next phase implementation.</p>
-  </div>
-);
-
-const _ChatsPlaceholder = () => (
-  <div className="flex flex-col items-center justify-center p-12 text-center bg-white border border-slate-200 rounded-lg max-w-lg mx-auto my-8">
-    <h3 className="text-lg font-bold text-slate-800">Chat Workspace</h3>
-    <p className="text-sm text-slate-500 mt-1">This workspace page is designated for next phase implementation.</p>
-  </div>
-);
-
-const _WishlistPlaceholder = () => (
-  <div className="flex flex-col items-center justify-center p-12 text-center bg-white border border-slate-200 rounded-lg max-w-lg mx-auto my-8">
-    <h3 className="text-lg font-bold text-slate-800">My Wishlist Page</h3>
-    <p className="text-sm text-slate-500 mt-1">This workspace page is designated for next phase implementation.</p>
-  </div>
-);
+import RecoveryPage from './pages/auth/RecoveryPage.jsx';
 
 function App() {
   return (
@@ -79,6 +39,8 @@ function App() {
           <Routes>
             {/* Guest/Auth routes (Unauthenticated Layout) */}
             <Route element={<AuthLayout />}>
+              <Route path="/forgot-password" element={<RecoveryPage />} />
+              <Route path="/reset-password/:token" element={<RecoveryPage />} />
               <Route path="/login" element={<LoginPage />} />
               <Route path="/register" element={<RegisterPage />} />
             </Route>
@@ -101,6 +63,7 @@ function App() {
                 {/* User Settings Split Pages */}
                 <Route path="/profile/me" element={<ProfilePage />} />
                 <Route path="/profile/edit" element={<EditProfilePage />} />
+                <Route path="/profile/:id" element={<SellerPage />} />
               </Route>
 
               {/* Fallback 404 handler inside Main Layout structure */}

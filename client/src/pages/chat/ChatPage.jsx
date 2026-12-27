@@ -3,9 +3,9 @@ import { useSearchParams, Link } from 'react-router-dom';
 import chatService from '../../services/chatService.js';
 import productService from '../../services/productService.js';
 import userService from '../../services/userService.js';
-import { useAuth } from '../../context/AuthContext.jsx';
-import { useSocket } from '../../context/SocketContext.jsx';
-import { useToast } from '../../context/ToastContext.jsx';
+import { useAuth } from '../../hooks/useAuth.js';
+import { useSocket } from '../../hooks/useSocket.js';
+import { useToast } from '../../hooks/useToast.js';
 import Avatar from '../../components/Avatar.jsx';
 import Button from '../../components/Button.jsx';
 import Loader from '../../components/Loader.jsx';
@@ -25,14 +25,14 @@ const ChatPage = () => {
 
   const [conversations, setConversations] = useState([]);
   const [conversationsLoading, setConversationsLoading] = useState(true);
-  
+
   const [activeChat, setActiveChat] = useState(null); // { product, otherUser }
   const [messages, setMessages] = useState([]);
   const [messagesLoading, setMessagesLoading] = useState(false);
   const [inputText, setInputText] = useState('');
 
   const messagesEndRef = useRef(null);
-  const serverUrl = import.meta.env.VITE_SERVER_URL || 'http://localhost:5000';
+  const serverUrl = import.meta.env.VITE_SERVER_URL || window.location.origin;
 
   // Helper to scroll to bottom of message list
   const scrollToBottom = () => {
@@ -44,17 +44,17 @@ const ChatPage = () => {
   }, [messages]);
 
   // Fetch all user message logs to build sidebar threads
-  const fetchConversationsList = async () => {
+  const fetchConversationsList = React.useCallback(async () => {
     try {
       const response = await chatService.getConversations();
       if (response.success) {
         // Group individual messages into conversation threads on frontend
         const grouped = {};
         response.chats.forEach((msg) => {
-          if (!msg.product) return;
+          if (!msg.product || !msg.sender || !msg.receiver) return;
           const otherUser = msg.sender._id === currentUser._id ? msg.receiver : msg.sender;
           const key = `${msg.product._id}_${otherUser._id}`;
-          
+
           if (!grouped[key]) {
             grouped[key] = {
               product: msg.product,
@@ -66,7 +66,7 @@ const ChatPage = () => {
             };
           }
         });
-        
+
         const list = Object.values(grouped).sort((a, b) => new Date(b.createdAt) - new Date(a.createdAt));
         setConversations(list);
         return list;
@@ -76,7 +76,37 @@ const ChatPage = () => {
     } finally {
       setConversationsLoading(false);
     }
-  };
+  }, [currentUser]);
+
+  const handleSelectChat = React.useCallback(async (product, otherUser) => {
+    setActiveChat({ product, otherUser });
+    setMessagesLoading(true);
+    setInputText('');
+    if (queryProductId !== product._id || queryUserId !== otherUser._id) {
+      setSearchParams({ productId: product._id, userId: otherUser._id });
+      return;
+    }
+
+    try {
+      const response = await chatService.getChatHistory(otherUser._id, product._id);
+      if (response.success) {
+        setMessages(response.messages);
+
+        // Instantly clear unread state in local sidebar list
+        setConversations((prev) =>
+          prev.map((c) =>
+            c.product._id === product._id && c.otherUser._id === otherUser._id
+              ? { ...c, isRead: true }
+              : c
+          )
+        );
+      }
+    } catch {
+      addToast('Failed to load message history.', 'error');
+    } finally {
+      setMessagesLoading(false);
+    }
+  }, [addToast, queryProductId, queryUserId, setSearchParams]);
 
   // Mount/Refresh: fetch history and establish redirects
   useEffect(() => {
@@ -121,14 +151,17 @@ const ChatPage = () => {
     if (currentUser) {
       initPage();
     }
-  }, [currentUser, queryProductId, queryUserId]);
+  }, [currentUser, queryProductId, queryUserId, fetchConversationsList, handleSelectChat, addToast]);
+
+  useEffect(() => {
+    if (!socket) return;
+    socket.on('notification', fetchConversationsList);
+    return () => { socket.off('notification', fetchConversationsList); };
+  }, [socket, fetchConversationsList]);
 
   // Handle active socket listeners on room shift
   useEffect(() => {
     if (!socket || !activeChat) return;
-
-    const roomId = `chat_${activeChat.product._id}_${[currentUser._id, activeChat.otherUser._id].sort().join('_')}`;
-    socket.emit('joinRoom', roomId);
 
     // Socket message receiver callback
     const handleIncomingMessage = (msg) => {
@@ -139,8 +172,8 @@ const ChatPage = () => {
         (msg.sender === activeChat.otherUser._id && msg.receiver === currentUser._id);
 
       if (matchesProduct && matchesParticipants) {
-        setMessages((prev) => [...prev, msg]);
-        
+        setMessages(prev => prev.some(item => item._id === msg._id) ? prev : [...prev, msg]);
+
         // If message is from the other user, automatically mark as read
         if (msg.sender === activeChat.otherUser._id) {
           socket.emit('markMessageRead', {
@@ -169,38 +202,11 @@ const ChatPage = () => {
     socket.on('messagesMarkedAsRead', handleReadConfirmation);
 
     return () => {
-      socket.emit('leaveRoom', roomId);
+
       socket.off('receiveMessage', handleIncomingMessage);
       socket.off('messagesMarkedAsRead', handleReadConfirmation);
     };
   }, [socket, activeChat, currentUser]);
-
-  const handleSelectChat = async (product, otherUser) => {
-    setActiveChat({ product, otherUser });
-    setMessagesLoading(true);
-    setInputText('');
-    setSearchParams({ productId: product._id, userId: otherUser._id });
-
-    try {
-      const response = await chatService.getChatHistory(otherUser._id, product._id);
-      if (response.success) {
-        setMessages(response.messages);
-        
-        // Instantly clear unread state in local sidebar list
-        setConversations((prev) =>
-          prev.map((c) =>
-            c.product._id === product._id && c.otherUser._id === otherUser._id
-              ? { ...c, isRead: true }
-              : c
-          )
-        );
-      }
-    } catch {
-      addToast('Failed to load message history.', 'error');
-    } finally {
-      setMessagesLoading(false);
-    }
-  };
 
   const handleSendMessage = async (e) => {
     e.preventDefault();
@@ -209,28 +215,17 @@ const ChatPage = () => {
     const text = inputText.trim();
     setInputText('');
 
-    // Emit message over WebSocket if connected
-    if (connected && socket) {
-      socket.emit('sendMessage', {
-        senderId: currentUser._id,
+    try {
+      const { chatMessage } = await chatService.sendMessage({
         receiverId: activeChat.otherUser._id,
         productId: activeChat.product._id,
         message: text,
       });
-    } else {
-      // Fallback: Send message via REST API
-      try {
-        const response = await chatService.sendMessage({
-          receiverId: activeChat.otherUser._id,
-          productId: activeChat.product._id,
-          message: text,
-        });
-        if (response.success) {
-          setMessages((prev) => [...prev, response.chatMessage]);
-        }
-      } catch {
-        addToast('Failed to deliver message.', 'error');
-      }
+      setMessages(prev => prev.some(msg => msg._id === chatMessage._id) ? prev : [...prev, chatMessage]);
+    } catch {
+      setInputText(current => current || text);
+      addToast('Failed to deliver message.', 'error');
+      return;
     }
 
     // Update conversation sidebar last message locally
@@ -264,10 +259,10 @@ const ChatPage = () => {
         <div className="p-4 border-b border-slate-200 bg-slate-50 flex items-center justify-between">
           <h2 className="font-bold text-slate-800 flex items-center space-x-1.5">
             <MessageSquare className="w-5 h-5 text-brand-500" />
-            <span>Chat Box Inbox</span>
+            <span>Messages</span>
           </h2>
           <span className="text-[10px] bg-green-100 text-green-800 px-2 py-0.5 rounded font-extrabold uppercase">
-            {connected ? 'Real-time' : 'REST'}
+            {connected ? 'Live' : 'Connecting'}
           </span>
         </div>
 
@@ -290,7 +285,7 @@ const ChatPage = () => {
                 ? chat.product.images[0].startsWith('http')
                   ? chat.product.images[0]
                   : `${serverUrl}${chat.product.images[0]}`
-                : 'https://via.placeholder.com/80?text=Listing';
+                : '/campus.svg';
 
               return (
                 <button

@@ -15,7 +15,7 @@ const Button = ({
   className = '',
   ...props
 }) => {
-  const baseStyles = 'inline-flex items-center justify-center font-bold rounded border transition duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2';
+  const baseStyles = 'inline-flex items-center justify-center font-semibold rounded-xl border transition duration-200 focus:outline-none focus:ring-2 focus:ring-offset-2';
   
   const variants = {
     primary: 'bg-brand-500 hover:bg-brand-600 text-white border-brand-500 focus:ring-brand-500',
@@ -41,7 +41,7 @@ const Button = ({
       {...props}
     >
       {loading && <Spinner size="sm" className="mr-2" />}
-      <span className={loading ? 'pl-2' : ''}>{children}</span>
+      <span className="inline-flex items-center gap-2">{children}</span>
     </button>
   );
 };

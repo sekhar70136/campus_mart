@@ -1,8 +1,8 @@
 import React, { useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { Link, useNavigate } from 'react-router-dom';
-import { useAuth } from '../../context/AuthContext.jsx';
-import { useToast } from '../../context/ToastContext.jsx';
+import { useAuth } from '../../hooks/useAuth.js';
+import { useToast } from '../../hooks/useToast.js';
 import Input from '../../components/Input.jsx';
 import Button from '../../components/Button.jsx';
 import { UserPlus } from 'lucide-react';
@@ -24,8 +24,8 @@ const RegisterPage = () => {
     try {
       await registerUser(data);
       localStorage.removeItem('token');
-      addToast('Account created successfully! Please login.', 'success');
-      navigate('/login');
+      addToast('Account created successfully!', 'success');
+      navigate('/products');
     } catch (err) {
       setApiError(err.message || 'Registration failed. Please verify entered values.');
       addToast('Registration failed. Please check the form errors.', 'error');

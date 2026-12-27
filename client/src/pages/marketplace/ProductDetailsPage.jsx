@@ -2,9 +2,9 @@ import React, { useEffect, useState } from 'react';
 import { useParams, Link, useNavigate } from 'react-router-dom';
 import productService from '../../services/productService.js';
 import wishlistService from '../../services/wishlistService.js';
-import chatService from '../../services/chatService.js';
-import { useAuth } from '../../context/AuthContext.jsx';
-import { useToast } from '../../context/ToastContext.jsx';
+import ReviewForm from '../../components/ReviewForm.jsx';
+import { useAuth } from '../../hooks/useAuth.js';
+import { useToast } from '../../hooks/useToast.js';
 import Loader from '../../components/Loader.jsx';
 import Badge from '../../components/Badge.jsx';
 import Button from '../../components/Button.jsx';
@@ -12,7 +12,7 @@ import Avatar from '../../components/Avatar.jsx';
 import ProductCard from '../../components/ProductCard.jsx';
 import {
   Heart,
-  Phone,
+
   MessageSquare,
   Eye,
   Calendar,
@@ -37,24 +37,24 @@ const ProductDetailsPage = () => {
   const [activeImageIndex, setActiveImageIndex] = useState(0);
   const [isWishlisted, setIsWishlisted] = useState(false);
 
-  const serverUrl = import.meta.env.VITE_SERVER_URL || 'http://localhost:5000';
+  const serverUrl = import.meta.env.VITE_SERVER_URL || window.location.origin;
 
-  const fetchProductDetails = async () => {
+  const fetchProductDetails = React.useCallback(async () => {
     try {
       const response = await productService.getProductById(id);
       if (response.success) {
         setProduct(response.product);
         setRelated(response.relatedProducts || []);
       }
-    } catch {
+    } catch (err) {
       addToast(err.response?.data?.message || 'Product not found.', 'error');
       navigate('/products');
     } finally {
       setLoading(false);
     }
-  };
+  }, [id, addToast, navigate]);
 
-  const checkWishlistStatus = async () => {
+  const checkWishlistStatus = React.useCallback(async () => {
     try {
       const response = await wishlistService.getWishlist();
       if (response.success) {
@@ -64,14 +64,14 @@ const ProductDetailsPage = () => {
     } catch (err) {
       console.error('[Details] Wishlist check failed:', err.message);
     }
-  };
+  }, [id]);
 
   useEffect(() => {
     setLoading(true);
     fetchProductDetails();
     checkWishlistStatus();
     setActiveImageIndex(0);
-  }, [id]);
+  }, [fetchProductDetails, checkWishlistStatus]);
 
   const handleWishlistToggle = async () => {
     if (actionLoading) return;
@@ -93,26 +93,9 @@ const ProductDetailsPage = () => {
     }
   };
 
-  const handleChatInitiation = async () => {
-    if (actionLoading) return;
-    setActionLoading(true);
-    try {
-      // Connect/Fetch conversation room endpoint
-      const sellerId = product.seller?._id;
-      const response = await chatService.sendMessage({
-        receiverId: sellerId,
-        productId: product._id,
-        message: `Hi ${product.seller.fullName}, I am interested in your item: "${product.title}". Is it still available?`
-      });
-      if (response.success) {
-        addToast('Conversation started! Redirecting to chat...', 'success');
-        navigate(`/chats?productId=${product._id}&userId=${sellerId}`);
-      }
-    } catch {
-      addToast('Failed to open chat conversation.', 'error');
-    } finally {
-      setActionLoading(false);
-    }
+  const handleChatInitiation = () => {
+    if (!product.seller) return addToast('Seller unavailable', 'error');
+    navigate(`/chats?productId=${product._id}&userId=${product.seller._id}`);
   };
 
   const handleDeleteListing = async () => {
@@ -182,7 +165,7 @@ const ProductDetailsPage = () => {
                     ? product.images[activeImageIndex].startsWith('http')
                       ? product.images[activeImageIndex]
                       : `${serverUrl}${product.images[activeImageIndex]}`
-                    : 'https://via.placeholder.com/600x400?text=No+Image'
+                    : '/campus.svg'
                 }
                 alt={product.title}
                 className="w-full h-full object-contain max-h-[500px]"
@@ -340,7 +323,7 @@ const ProductDetailsPage = () => {
                     </>
                   ) : (
                     <div className="p-3 bg-slate-50 border border-slate-200 text-center rounded text-sm font-semibold text-slate-500 italic">
-                      This transaction is completed. Item is Sold.
+                      Sold · This listing is closed.
                     </div>
                   )}
                 </div>
@@ -379,18 +362,11 @@ const ProductDetailsPage = () => {
               </div>
             </div>
 
-            {/* Mobile Contact Number (Always Visible) */}
-            <a
-              href={`tel:${product.seller?.mobileNumber}`}
-              className="flex items-center justify-center space-x-2 p-3 bg-brand-50 border border-brand-100 text-brand-700 hover:bg-brand-100 rounded-md font-bold text-sm transition"
-            >
-              <Phone className="w-4.5 h-4.5" />
-              <span>Contact: {product.seller?.mobileNumber}</span>
-            </a>
           </div>
         </div>
       </div>
 
+      {!isOwner && product.seller && product.status === 'Sold' && <ReviewForm key={id} product={product} />}
       {/* Related Products Section */}
       {related.length > 0 && (
         <div className="space-y-4 border-t border-slate-200 pt-8">

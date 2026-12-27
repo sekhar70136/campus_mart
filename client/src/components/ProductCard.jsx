@@ -23,10 +23,10 @@ const ProductCard = ({
     createdAt
   } = product;
 
-  const serverUrl = import.meta.env.VITE_SERVER_URL || 'http://localhost:5000';
+  const serverUrl = import.meta.env.VITE_SERVER_URL || window.location.origin;
   const coverImage = images && images.length > 0
     ? (images[0].startsWith('http') ? images[0] : `${serverUrl}${images[0]}`)
-    : 'https://via.placeholder.com/300x200?text=No+Image';
+    : '/campus.svg';
 
   const formatPrice = (amount) => {
     return new Intl.NumberFormat('en-IN', {
@@ -47,7 +47,7 @@ const ProductCard = ({
   return (
     <Link
       to={`/products/${_id}`}
-      className="group relative bg-white border border-slate-200 rounded-md overflow-hidden hover:shadow-lg transition duration-200 flex flex-col h-full"
+      className="group relative bg-white border border-slate-200 rounded-2xl overflow-hidden hover:shadow-lg transition duration-200 flex flex-col h-full"
     >
       {/* Cover Image container */}
       <div className="relative aspect-[4/3] bg-slate-100 overflow-hidden">
@@ -73,7 +73,7 @@ const ProductCard = ({
         )}
 
         {/* Wishlist Button */}
-        {status !== 'Sold' && onWishlistToggle && (
+        {(status !== "Sold" || isWishlisted) && onWishlistToggle && (
           <button
             onClick={handleWishlistClick}
             className="absolute top-2 right-2 z-10 w-8 h-8 rounded-full bg-white shadow-md flex items-center justify-center border border-slate-100 text-slate-400 hover:text-red-500 hover:scale-110 transition duration-150"

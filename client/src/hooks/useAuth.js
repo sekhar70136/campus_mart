@@ -1,8 +1,11 @@
-import { useAuth as useContextAuth } from '../context/AuthContext.jsx';
+import { createContext, useContext } from 'react';
 
-/**
- * Custom hook to consume the Auth Context.
- */
+export const AuthContext = createContext(null);
+
 export const useAuth = () => {
-  return useContextAuth();
+  const context = useContext(AuthContext);
+  if (!context) {
+    throw new Error('useAuth must be used within an AuthProvider');
+  }
+  return context;
 };

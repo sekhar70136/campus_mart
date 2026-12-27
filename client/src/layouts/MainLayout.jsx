@@ -1,7 +1,8 @@
+import { useSocket } from '../hooks/useSocket.js';
 import React, { useState, useEffect } from 'react';
 import { Outlet, Link, useNavigate, useLocation } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext.jsx';
-import { useToast } from '../context/ToastContext.jsx';
+import { useAuth } from '../hooks/useAuth.js';
+import { useToast } from '../hooks/useToast.js';
 import Avatar from '../components/Avatar.jsx';
 import Button from '../components/Button.jsx';
 import {
@@ -20,6 +21,7 @@ import notificationService from '../services/notificationService.js';
 const MainLayout = () => {
   const { user, logout, isAuthenticated } = useAuth();
   const { addToast } = useToast();
+  const { socket } = useSocket();
   const navigate = useNavigate();
   const location = useLocation();
 
@@ -42,12 +44,18 @@ const MainLayout = () => {
       };
 
       fetchUnreadCount();
-      
+
       // Heartbeat count check every 30 seconds
       const interval = setInterval(fetchUnreadCount, 30000);
-      return () => clearInterval(interval);
+      socket?.on('notification', fetchUnreadCount);
+      window.addEventListener('notifications:read', fetchUnreadCount);
+      return () => {
+        clearInterval(interval);
+        socket?.off('notification', fetchUnreadCount);
+        window.removeEventListener('notifications:read', fetchUnreadCount);
+      };
     }
-  }, [isAuthenticated, location]);
+  }, [isAuthenticated, location, socket]);
 
   const handleLogout = async () => {
     try {
@@ -59,8 +67,8 @@ const MainLayout = () => {
     }
   };
 
-  const isAuthPage = location.pathname.startsWith('/profile') || 
-                      location.pathname.startsWith('/wishlist') || 
+  const isAuthPage = location.pathname.startsWith('/profile') ||
+                      location.pathname.startsWith('/wishlist') ||
                       location.pathname.startsWith('/chats');
 
   return (
@@ -72,8 +80,8 @@ const MainLayout = () => {
             {/* Logo */}
             <div className="flex items-center">
               <Link to="/" className="flex items-center space-x-2">
-                <span className="text-2xl font-extrabold tracking-wider text-brand-500 hover:text-brand-600 transition">
-                  CAMPUS<span className="text-accent-blue">MART</span>
+                <span className="text-2xl font-extrabold tracking-tight text-brand-500 hover:text-brand-600 transition">
+                  Campus<span className="text-accent-blue">Mart</span>
                 </span>
               </Link>
             </div>
@@ -319,16 +327,16 @@ const MainLayout = () => {
               }`}
             >
               <MessageSquare className="w-4.5 h-4.5" />
-              <span>Chat Workspace</span>
+              <span>Messages</span>
             </Link>
           </aside>
-          <main className="flex-grow">
+          <main className="min-w-0 flex-grow">
             <Outlet />
           </main>
         </div>
       ) : (
         // Plain full-width workspace
-        <main className="flex-grow">
+        <main className="min-w-0 flex-grow">
           <Outlet />
         </main>
       )}
@@ -344,8 +352,8 @@ const MainLayout = () => {
               On-Campus Second-hand Student Marketplace.
             </p>
           </div>
-          <p className="text-xs text-slate-500">
-            &copy; {new Date().getFullYear()} Campus Mart. Built as CS Major Project.
+          <p className="text-xs text-slate-400">
+            &copy; {new Date().getFullYear()} Campus Mart.
           </p>
         </div>
       </footer>

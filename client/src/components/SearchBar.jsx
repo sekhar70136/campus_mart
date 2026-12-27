@@ -11,6 +11,7 @@ const SearchBar = ({
   placeholder = 'Find textbooks, lab coats, draft boards...',
 }) => {
   const [query, setQuery] = useState(initialValue);
+  React.useEffect(() => setQuery(initialValue), [initialValue]);
 
   const handleSubmit = (e) => {
     e.preventDefault();
@@ -24,10 +25,10 @@ const SearchBar = ({
       onSubmit={handleSubmit}
       className="flex w-full max-w-2xl border border-slate-300 rounded-md overflow-hidden bg-white hover:border-slate-400 focus-within:border-brand-500 focus-within:ring-1 focus-within:ring-brand-500 transition duration-150"
     >
-      <div className="relative flex-grow flex items-center pl-3">
+      <div className="relative min-w-0 flex-grow flex items-center pl-3">
         <Search className="w-5 h-5 text-slate-400 flex-shrink-0" />
         <input
-          type="text"
+          aria-label="Search listings" type="search"
           value={query}
           onChange={(e) => setQuery(e.target.value)}
           placeholder={placeholder}

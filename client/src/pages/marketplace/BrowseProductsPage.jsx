@@ -1,7 +1,7 @@
 import React, { useEffect, useState } from 'react';
 import productService from '../../services/productService.js';
 import wishlistService from '../../services/wishlistService.js';
-import { useToast } from '../../context/ToastContext.jsx';
+import { useToast } from '../../hooks/useToast.js';
 import ProductCard from '../../components/ProductCard.jsx';
 import SearchBar from '../../components/SearchBar.jsx';
 import FilterSidebar from '../../components/FilterSidebar.jsx';
@@ -73,7 +73,7 @@ const BrowseProductsPage = () => {
   };
 
   // Fetch Products matching current filter states
-  const fetchProducts = async () => {
+  const fetchProducts = React.useCallback(async (signal) => {
     setLoading(true);
     try {
       const params = {
@@ -89,26 +89,29 @@ const BrowseProductsPage = () => {
       if (minPrice) params.minPrice = minPrice;
       if (maxPrice) params.maxPrice = maxPrice;
 
-      const response = await productService.getAllProducts(params);
+      const response = await productService.getAllProducts(params, signal);
+      if (signal.aborted) return;
       if (response.success) {
         setProducts(response.products);
         setTotalPages(response.totalPages);
         setTotalProducts(response.totalProducts);
       }
     } catch (err) {
-      addToast(err.response?.data?.message || 'Failed to fetch products.', 'error');
+      if (!signal.aborted) addToast(err.response?.data?.message || 'Failed to fetch products.', 'error');
     } finally {
-      setLoading(false);
+      if (!signal.aborted) setLoading(false);
     }
-  };
+  }, [page, sort, search, college, category, condition, minPrice, maxPrice, addToast]);
 
   useEffect(() => {
     fetchWishlist();
   }, []);
 
   useEffect(() => {
-    fetchProducts();
-  }, [page, sort, search, college, category, condition, minPrice, maxPrice]);
+    const request = new AbortController();
+    fetchProducts(request.signal);
+    return () => request.abort();
+  }, [fetchProducts]);
 
   const handleWishlistToggle = async (productId) => {
     if (wishlistLoading) return;
@@ -166,7 +169,7 @@ const BrowseProductsPage = () => {
   };
 
   const handleCategoryClick = (catName) => {
-    setCategory(catName);
+    setCategory(category === catName ? '' : catName);
     setPage(1);
   };
 
@@ -185,7 +188,8 @@ const BrowseProductsPage = () => {
           onChange={handleCollegeChange}
           className="flex-grow bg-transparent border-none text-sm font-bold text-slate-700 focus:outline-none cursor-pointer"
         >
-          <option value="">All Locations</option>
+          <option value="">My campus</option>
+          <option value="all">All campuses</option>
           {COLLEGES.map((c) => (
             <option key={c} value={c}>{c}</option>
           ))}
@@ -193,9 +197,9 @@ const BrowseProductsPage = () => {
       </div>
 
       {/* Search Header Banner */}
-      <div className="flex flex-col items-center justify-center bg-brand-50 border border-brand-100 rounded-lg p-6 sm:p-10 space-y-4 shadow-sm">
-        <h1 className="text-xl sm:text-2xl font-black text-brand-600 text-center tracking-tight">
-          Find Used drafter boards, lab coats, and academic supplies on campus
+      <div className="flex flex-col items-center justify-center market-hero rounded-3xl p-6 sm:p-10 space-y-5">
+        <h1 className="text-2xl sm:text-4xl font-bold text-white text-center tracking-tight">
+          What do you need this semester?
         </h1>
         <SearchBar initialValue={search} onSearch={(query) => { setSearch(query); setPage(1); }} />
       </div>
@@ -203,14 +207,14 @@ const BrowseProductsPage = () => {
       {/* Category Quick Links (OLX-style) */}
       <div className="bg-white border border-slate-200 rounded-lg p-4 sm:p-6 shadow-sm">
         <h2 className="text-sm font-extrabold text-slate-400 uppercase tracking-wider mb-4">Shop by Category</h2>
-        <div className="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-6 gap-4">
+        <div className="grid grid-cols-3 md:grid-cols-9 gap-2">
           {CATEGORIES.map((cat) => {
             const Icon = cat.icon;
             return (
               <button
                 key={cat.name}
                 onClick={() => handleCategoryClick(cat.name)}
-                className={`flex flex-col items-center justify-center space-y-2 p-3 rounded-lg border transition duration-150 ${
+                className={`flex flex-col items-center justify-center space-y-2 px-1 py-3 rounded-xl border transition duration-150 ${
                   category === cat.name
                     ? 'border-brand-500 bg-brand-50 text-brand-600'
                     : 'border-slate-200 hover:border-brand-300 hover:bg-slate-50 text-slate-600'
@@ -245,7 +249,7 @@ const BrowseProductsPage = () => {
             <span>Filters</span>
           </button>
           <span className="text-xs text-slate-500 font-bold">
-            {totalProducts} items available
+            {totalProducts} {totalProducts === 1 ? "item" : "items"} available
           </span>
         </div>
 

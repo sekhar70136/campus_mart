@@ -1,8 +1,8 @@
 import api from './api.js';
 
 const productService = {
-  getAllProducts: async (params = {}) => {
-    const response = await api.get('/products', { params });
+  getAllProducts: async (params = {}, signal) => {
+    const response = await api.get('/products', { params, signal });
     return response.data;
   },
 

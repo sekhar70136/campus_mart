@@ -1,37 +1,30 @@
-import React from 'react';
-import { Outlet, Link, Navigate } from 'react-router-dom';
-import { useAuth } from '../context/AuthContext.jsx';
+import { Navigate, Outlet } from 'react-router-dom';
+import { ShoppingBag } from 'lucide-react';
+import { useAuth } from '../hooks/useAuth.js';
 
-/**
- * Authentication layout container for guest access endpoints.
- * Redirects logged-in users back to the dashboard.
- */
-const AuthLayout = () => {
+export default function AuthLayout() {
   const { user } = useAuth();
-
-  // If user is already authenticated, redirect to browse products
-  if (user) {
-    return <Navigate to="/products" replace />;
-  }
-
+  if (user) return <Navigate to="/products" replace />;
   return (
-    <div className="min-h-screen bg-brand-50 flex flex-col justify-center py-12 px-4 sm:px-6 lg:px-8">
-      <div className="sm:mx-auto sm:w-full sm:max-w-md text-center">
-        <Link to="/" className="inline-block text-3xl font-extrabold tracking-wider text-brand-500 hover:text-brand-600 transition">
-          CAMPUS<span className="text-accent-blue font-black">MART</span>
-        </Link>
-        <p className="mt-2 text-xs font-semibold text-slate-500 uppercase tracking-widest">
-          Campus Trading simplified
-        </p>
-      </div>
-
-      <div className="mt-8 sm:mx-auto sm:w-full sm:max-w-md">
-        <div className="bg-white py-8 px-4 shadow-lg rounded-lg border border-slate-100 sm:px-10">
-          <Outlet />
+    <main className="min-h-screen bg-[#f6f6ee] grid lg:grid-cols-2 p-3 sm:p-5">
+      <section className="relative overflow-hidden rounded-[2rem] bg-brand-500 text-white p-7 sm:p-12 lg:p-16">
+        <div className="flex gap-3 items-center font-bold text-2xl tracking-tight">
+          <ShoppingBag className="text-lime-200" /> CampusMart
         </div>
-      </div>
-    </div>
+        <div className="mt-8 lg:mt-16 relative z-10">
+          <h1 className="text-3xl sm:text-5xl xl:text-6xl font-bold tracking-tight">
+            One campus.<br /><span className="text-lime-200">Second chances.</span>
+          </h1>
+          <p className="mt-5 text-teal-50 max-w-sm leading-relaxed">
+            Find a used textbook, pass on a bike, or furnish your hostel room. Buy and sell with students nearby.
+          </p>
+        </div>
+        <img className="hidden lg:block absolute bottom-0 left-0 w-full max-h-[45%] object-fill"
+          src="/campus.svg" alt="" />
+      </section>
+      <section className="flex items-center justify-center px-4 py-10 sm:px-12">
+        <div className="w-full max-w-md"><Outlet /></div>
+      </section>
+    </main>
   );
-};
-
-export default AuthLayout;
+}

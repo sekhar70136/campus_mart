@@ -1,8 +1,11 @@
-import { useSocket as useContextSocket } from '../context/SocketContext.jsx';
+import { createContext, useContext } from 'react';
 
-/**
- * Custom hook to consume the Socket.IO Context.
- */
+export const SocketContext = createContext(null);
+
 export const useSocket = () => {
-  return useContextSocket();
+  const context = useContext(SocketContext);
+  if (!context) {
+    throw new Error('useSocket must be used within a SocketProvider');
+  }
+  return context;
 };

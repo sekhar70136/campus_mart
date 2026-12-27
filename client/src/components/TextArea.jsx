@@ -15,11 +15,13 @@ const TextArea = React.forwardRef(({
   return (
     <div className={`flex flex-col space-y-1.5 w-full ${className}`}>
       {label && (
-        <label className="text-sm font-semibold text-slate-700">
+        <label htmlFor={props.id || props.name} className="text-sm font-semibold text-slate-700">
           {label} {required && <span className="text-red-500">*</span>}
         </label>
       )}
       <textarea
+        id={props.id || props.name}
+        required={required}
         ref={ref}
         placeholder={placeholder}
         rows={rows}

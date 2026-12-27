@@ -1,10 +1,14 @@
-import { createContext, useState, useContext, useCallback } from 'react';
+import { useState, useCallback } from 'react';
 import { X, CheckCircle, AlertCircle, Info } from 'lucide-react';
 
-const ToastContext = createContext(null);
+import { ToastContext } from '../hooks/useToast.js';
 
 export const ToastProvider = ({ children }) => {
   const [toasts, setToasts] = useState([]);
+
+  const removeToast = useCallback((id) => {
+    setToasts((prev) => prev.filter((t) => t.id !== id));
+  }, []);
 
   const addToast = useCallback((message, type = 'success', duration = 4000) => {
     const id = Date.now();
@@ -13,18 +17,14 @@ export const ToastProvider = ({ children }) => {
     setTimeout(() => {
       removeToast(id);
     }, duration);
-  }, []);
-
-  const removeToast = useCallback((id) => {
-    setToasts((prev) => prev.filter((t) => t.id !== id));
-  }, []);
+  }, [removeToast]);
 
   return (
     <ToastContext.Provider value={{ addToast }}>
       {children}
       
       {/* Floating Toast list Portal area */}
-      <div className="fixed bottom-4 right-4 z-50 flex flex-col space-y-2 max-w-sm w-full">
+      <div className="fixed bottom-4 right-4 left-4 sm:left-auto z-50 flex flex-col space-y-2 sm:w-96">
         {toasts.map((toast) => {
           const typeClasses = {
             success: 'bg-green-50 text-green-800 border-green-200',
@@ -48,7 +48,7 @@ export const ToastProvider = ({ children }) => {
                 <p className="text-sm font-semibold">{toast.message}</p>
               </div>
               <button
-                onClick={() => removeToast(toast.id)}
+                aria-label="Dismiss" onClick={() => removeToast(toast.id)}
                 className="text-slate-400 hover:text-slate-600 focus:outline-none flex-shrink-0"
               >
                 <X className="w-4 h-4" />
@@ -59,12 +59,4 @@ export const ToastProvider = ({ children }) => {
       </div>
     </ToastContext.Provider>
   );
-};
-
-export const useToast = () => {
-  const context = useContext(ToastContext);
-  if (!context) {
-    throw new Error('useToast must be used within a ToastProvider');
-  }
-  return context;
 };

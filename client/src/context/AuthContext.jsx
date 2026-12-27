@@ -1,7 +1,7 @@
-import { createContext, useState, useEffect, useContext } from 'react';
+import { useState, useEffect } from 'react';
 import authService from '../services/authService.js';
 
-const AuthContext = createContext(null);
+import { AuthContext } from '../hooks/useAuth.js';
 
 export const AuthProvider = ({ children }) => {
   const [user, setUser] = useState(null);
@@ -23,7 +23,7 @@ export const AuthProvider = ({ children }) => {
         }
       } catch (err) {
         // If unauthorized or any error, clear local token and continue
-        console.error('[Auth Context] Session restoration failed:', err?.response?.data?.message || err.message);
+        if (err.response?.status !== 401) console.error('[Auth Context] Session restoration failed:', err?.response?.data?.message || err.message);
         localStorage.removeItem('token');
         setUser(null);
       } finally {
@@ -52,9 +52,6 @@ export const AuthProvider = ({ children }) => {
       const response = await authService.login(credentials);
       if (response && response.success) {
         setUser(response.user);
-        if (response.token) {
-          localStorage.setItem('token', response.token);
-        }
         return response;
       }
       const message = response?.message || 'Login failed. Please verify credentials.';
@@ -75,9 +72,7 @@ export const AuthProvider = ({ children }) => {
     try {
       const response = await authService.register(userData);
       if (response && response.success) {
-        if (response.token) {
-          localStorage.setItem('token', response.token);
-        }
+        setUser(response.user);
         return response;
       }
       const message = response?.message || 'Registration failed. Please verify entered values.';
@@ -96,10 +91,8 @@ export const AuthProvider = ({ children }) => {
     setLoading(true);
     try {
       await authService.logout();
-    } catch (err) {
-      console.error('[Auth Context] Logout error:', err.message);
-    } finally {
       setUser(null);
+    } finally {
       setLoading(false);
     }
   };
@@ -120,12 +113,4 @@ export const AuthProvider = ({ children }) => {
   };
 
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
-};
-
-export const useAuth = () => {
-  const context = useContext(AuthContext);
-  if (!context) {
-    throw new Error('useAuth must be used within an AuthProvider');
-  }
-  return context;
 };

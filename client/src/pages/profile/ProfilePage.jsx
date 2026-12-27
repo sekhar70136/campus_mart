@@ -1,5 +1,6 @@
+import Activity from './Activity';
 import React, { useEffect, useState } from 'react';
-import { useAuth } from '../../context/AuthContext.jsx';
+import { useAuth } from '../../hooks/useAuth.js';
 import { Link, useSearchParams } from 'react-router-dom';
 import Avatar from '../../components/Avatar.jsx';
 import Button from '../../components/Button.jsx';
@@ -70,7 +71,7 @@ const ProfilePage = () => {
         </div>
 
         {/* Tab Headers */}
-        <div className="flex border-b border-slate-200 mb-6">
+        <div className="flex overflow-x-auto whitespace-nowrap border-b border-slate-200 mb-6">
           <Link
             to="/profile/me?tab=info"
             className={`px-4 py-2.5 text-sm font-bold border-b-2 -mb-px transition ${
@@ -79,7 +80,7 @@ const ProfilePage = () => {
                 : 'border-transparent text-slate-500 hover:text-slate-700'
             }`}
           >
-            Details Info
+            Profile
           </Link>
           <Link
             to="/profile/me?tab=reviews"
@@ -89,10 +90,17 @@ const ProfilePage = () => {
                 : 'border-transparent text-slate-500 hover:text-slate-700'
             }`}
           >
-            Reviews & Ratings ({user.totalReviews || 0})
+            Reviews ({user.totalReviews || 0})
           </Link>
+          {['listings', 'notifications'].map(tab => (
+            <Link key={tab} to={'/profile/me?tab=' + tab}
+              className={'px-4 py-2.5 text-sm font-bold ' + (activeTab === tab ? 'border-b-2 border-brand-500' : 'text-slate-500')}>
+              {tab === 'listings' ? 'My listings' : 'Notifications'}
+            </Link>
+          ))}
         </div>
 
+        {['listings', 'notifications'].includes(activeTab) && <Activity key={activeTab} tab={activeTab} />}
         {/* Tab content body */}
         {activeTab === 'info' && (
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6 pt-2">
@@ -185,11 +193,11 @@ const ProfilePage = () => {
                   <div key={rev._id} className="border border-slate-200 bg-white rounded-lg p-4 space-y-2">
                     <div className="flex justify-between items-start">
                       <div className="flex items-center space-x-2.5">
-                        <Avatar src={rev.buyer.profilePicture} name={rev.buyer.fullName} size="sm" />
+                        <Avatar src={rev.buyer?.profilePicture} name={rev.buyer?.fullName} size="sm" />
                         <div>
-                          <p className="text-sm font-bold text-slate-700">{rev.buyer.fullName}</p>
+                          <p className="text-sm font-bold text-slate-700">{rev.buyer?.fullName}</p>
                           <p className="text-[10px] text-slate-400">
-                            Reviewed for: {rev.product.title}
+                            Reviewed for: {rev.product?.title || 'Removed listing'}
                           </p>
                         </div>
                       </div>

@@ -1,6 +1,6 @@
 import React, { useEffect, useState } from 'react';
 import wishlistService from '../../services/wishlistService.js';
-import { useToast } from '../../context/ToastContext.jsx';
+import { useToast } from '../../hooks/useToast.js';
 import ProductCard from '../../components/ProductCard.jsx';
 import EmptyState from '../../components/EmptyState.jsx';
 import Loader from '../../components/Loader.jsx';
@@ -14,22 +14,22 @@ const WishlistPage = () => {
   const [loading, setLoading] = useState(true);
   const [actionLoading, setActionLoading] = useState(false);
 
-  const fetchWishlist = async () => {
+  const fetchWishlist = React.useCallback(async () => {
     try {
       const response = await wishlistService.getWishlist();
       if (response.success) {
-        setWishlist(response.wishlist);
+        setWishlist(response.wishlist.filter(item => item.product));
       }
     } catch {
       addToast('Failed to load wishlist items.', 'error');
     } finally {
       setLoading(false);
     }
-  };
+  }, [addToast]);
 
   useEffect(() => {
     fetchWishlist();
-  }, []);
+  }, [fetchWishlist]);
 
   const handleWishlistRemove = async (productId) => {
     if (actionLoading) return;

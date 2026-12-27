@@ -2,8 +2,8 @@ import React, { useEffect, useState } from 'react';
 import { useForm } from 'react-hook-form';
 import { useNavigate, useParams } from 'react-router-dom';
 import productService from '../../services/productService.js';
-import { useAuth } from '../../context/AuthContext.jsx';
-import { useToast } from '../../context/ToastContext.jsx';
+import { useAuth } from '../../hooks/useAuth.js';
+import { useToast } from '../../hooks/useToast.js';
 import Input from '../../components/Input.jsx';
 import TextArea from '../../components/TextArea.jsx';
 import Button from '../../components/Button.jsx';
@@ -36,7 +36,7 @@ const EditListingPage = () => {
   const [selectedFiles, setSelectedFiles] = useState([]);
   const [imagePreviews, setImagePreviews] = useState([]);
 
-  const serverUrl = import.meta.env.VITE_SERVER_URL || 'http://localhost:5000';
+  const serverUrl = import.meta.env.VITE_SERVER_URL || window.location.origin;
 
   const {
     register,
@@ -85,7 +85,7 @@ const EditListingPage = () => {
     if (user) {
       fetchListing();
     }
-  }, [id, user, reset]);
+  }, [id, user, reset, addToast, navigate]);
 
   const handleFileChange = (e) => {
     const files = Array.from(e.target.files);
