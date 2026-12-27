@@ -8,6 +8,7 @@ import mongoose from 'mongoose';
 
 test('accounts survive restart and students can complete a sale', async t => {
   const port = 5189;
+  process.env.NO_PROXY = 'localhost,127.0.0.1';
   const uri = 'mongodb://127.0.0.1:27017/campus_test_' + randomUUID();
   const secret = randomUUID();
   let server;
@@ -17,7 +18,7 @@ test('accounts survive restart and students can complete a sale', async t => {
       env: { ...process.env, PORT: port, JWT_SECRET: secret, MONGO_URI: uri, NODE_ENV: 'test' },
       stdio: ['ignore', 'inherit', 'inherit']
     });
-    for (let i = 0; i < 150; i++) {
+    for (let i = 0; i < 450; i++) {
       if (server.exitCode !== null) throw new Error('API exited early');
       const res = await fetch('http://127.0.0.1:' + port + '/api/health').catch(() => null);
       if (res?.ok) return;

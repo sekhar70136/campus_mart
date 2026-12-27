@@ -162,25 +162,12 @@ class ProductController {
   static getProductById = asyncHandler(async (req, res) => {
     const { id } = req.params;
 
-    // Fetch and populate seller information (excluding sensitive mobile number for public view)
-    const product = await Product.findById(id).populate(
-      'seller',
-      'fullName profilePicture averageRating totalReviews branch college'
-    );
-
-    if (!product) {
-      return res.status(404).json({
-        success: false,
-        message: 'Product listing not found',
-      });
+    const updatedProduct = await Product.findByIdAndUpdate(
+      id, { $inc: { viewsCount: 1 } }, { new: true }
+    ).populate('seller', 'fullName profilePicture averageRating totalReviews branch college');
+    if (!updatedProduct) {
+      return res.status(404).json({ success: false, message: 'Product listing not found' });
     }
-
-    // Increment view count metric using atomic operation
-    await Product.findByIdAndUpdate(id, { $inc: { viewsCount: 1 } });
-    const updatedProduct = await Product.findById(id).populate(
-      'seller',
-      'fullName profilePicture averageRating totalReviews branch college'
-    );
 
     // Fetch related products (same category, available, excluding active product)
     const relatedProducts = await Product.find({
@@ -280,6 +267,7 @@ class ProductController {
     }
 
     await product.deleteOne();
+    await Wishlist.deleteMany({ product: id });
 
     res.status(200).json({
       success: true,
@@ -322,6 +310,8 @@ class ProductController {
         message: 'Not authorized! You do not own this product listing',
       });
     }
+
+    if (product.status === 'Sold') return res.json({ success: true, product });
 
     // Set status to Sold
     product.status = 'Sold';

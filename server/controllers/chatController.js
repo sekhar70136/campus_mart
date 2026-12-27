@@ -87,6 +87,13 @@ class ChatController {
       });
     }
 
+    if (product.status === 'Sold') {
+      return res.status(409).json({ success: false, message: 'This listing has been sold.' });
+    }
+    if (![senderId, receiverId].includes(product.seller.toString())) {
+      return res.status(400).json({ success: false, message: 'Choose the seller of this listing.' });
+    }
+
     // Save text message in database log
     const chatMessage = await Chat.create({
       sender: senderId,
